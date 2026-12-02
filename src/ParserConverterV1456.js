@@ -8,6 +8,8 @@ import * as ParserV1456$TerrariaPacket from "./ParserV1456.js";
 import * as ProjectileKey$TerrariaPacket from "./ProjectileKey.js";
 import * as PacketTypeV1456$TerrariaPacket from "./PacketTypeV1456.js";
 import * as ParserConverterV1458$TerrariaPacket from "./ParserConverterV1458.js";
+import * as Packet_PlayerPlatformInfo$TerrariaPacket from "./packet/Packet_PlayerPlatformInfo.js";
+import * as PacketV1456_PlayerPlatformInfo$TerrariaPacket from "./packetv1456/PacketV1456_PlayerPlatformInfo.js";
 
 function ownershipFromV1456(value) {
   let match = value & 3;
@@ -666,9 +668,14 @@ function fromLatest(packet) {
         _0: undefined
       };
     case "PlayerPlatformInfo" :
+      let value$6 = packet._0;
+      let platformId = Stdlib_Option.getOr(PacketV1456_PlayerPlatformInfo$TerrariaPacket.PlatformId.fromInt(Packet_PlayerPlatformInfo$TerrariaPacket.PlatformId.toInt(value$6.platformId)), "None");
       return {
         TAG: "PlayerPlatformInfo",
-        _0: packet._0
+        _0: {
+          playerId: value$6.playerId,
+          platformId: platformId
+        }
       };
     default:
       return packet;

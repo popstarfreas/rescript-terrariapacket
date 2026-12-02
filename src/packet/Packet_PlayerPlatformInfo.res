@@ -1,4 +1,51 @@
-module PlatformId = PacketV1457_PlayerPlatformInfo.PlatformId
+module PlatformId = {
+  type t =
+    | None
+    | Stadia
+    | XBO
+    | PSN
+    | Editor
+    | Nintendo
+    | Steam
+    | GameCenter
+    | Google
+    | UnknownPC
+    | UnknownMobile
+    | UnknownConsole
+
+  let fromInt = n =>
+    switch n {
+    | 0 => Some(None)
+    | 1 => Some(Stadia)
+    | 2 => Some(XBO)
+    | 3 => Some(PSN)
+    | 4 => Some(Editor)
+    | 5 => Some(Nintendo)
+    | 6 => Some(Steam)
+    | 7 => Some(GameCenter)
+    | 8 => Some(Google)
+    | 9 => Some(UnknownPC)
+    | 10 => Some(UnknownMobile)
+    | 11 => Some(UnknownConsole)
+    | _ => None
+    }
+
+  let toInt = self =>
+    switch self {
+    | None => 0
+    | Stadia => 1
+    | XBO => 2
+    | PSN => 3
+    | Editor => 4
+    | Nintendo => 5
+    | Steam => 6
+    | GameCenter => 7
+    | Google => 8
+    | UnknownPC => 9
+    | UnknownMobile => 10
+    | UnknownConsole => 11
+    }
+}
 
 type t = {
   playerId: int,

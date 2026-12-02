@@ -224,7 +224,7 @@ import type { t as Packet_PortalKill_t } from '../src/packetv1449/PacketV1449_Po
 
 import type { t as Packet_ProjectileDestroy_t } from './packetv1457/PacketV1457_ProjectileDestroy.js';
 
-import type { t as Packet_ProjectileSync_t } from './packetv1457/PacketV1457_ProjectileSync.js';
+import type { t as Packet_ProjectileSync_t } from './packet/Packet_ProjectileSync.js';
 
 import type { t as Packet_PvpToggle_t } from '../src/packetv1449/PacketV1449_PvpToggle.js';
 

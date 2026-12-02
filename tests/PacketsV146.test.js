@@ -102,3 +102,26 @@ test("protocol 329 server discovery, platform identity and custom acknowledgemen
   t.equal(ParserV1458.parse(frame(165, "01"), false).TAG, "Error");
   t.equal(unwrap(bridge.convertToLatestIfNeeded(frame(162), true)), "PacketStructureIsSame");
 });
+
+test("1.4.6.2 platform IDs keep the same wire layout in both directions", t => {
+  for (const fromServer of [false, true]) {
+    for (const [id, name] of [[8, "Google"], [9, "UnknownPC"], [10, "UnknownMobile"], [11, "UnknownConsole"]]) {
+      const platform = checkRoundTrip(t, frame(164, "02" + id.toString(16).padStart(2, "0") + "0000"), fromServer);
+      t.equal(platform.platformId, name);
+    }
+  }
+});
+
+test("projectile owner flags survive sync and echo independently of ai[2]", t => {
+  const header = "01000000" + "00000000".repeat(4) + "0100";
+  for (const fromServer of [false, true]) {
+    for (let secondary = 0; secondary < 8; secondary++) {
+      const flags = secondary === 0 ? "00" : "04" + secondary.toString(16).padStart(2, "0");
+      const data = frame(27, header + flags + (secondary & 1 ? "00002040" : ""));
+      const shot = checkRoundTrip(t, data, fromServer);
+      t.equal(shot.updateExistingOnly, Boolean(secondary & 2));
+      t.equal(shot.createOnReceiver, Boolean(secondary & 4));
+      t.equal(shot.ai[2], secondary & 1 ? 2.5 : undefined);
+    }
+  }
+});

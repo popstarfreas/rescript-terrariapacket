@@ -9,7 +9,11 @@ export type PlatformId_t =
   | "Editor"
   | "Nintendo"
   | "Steam"
-  | "GameCenter";
+  | "GameCenter"
+  | "Google"
+  | "UnknownPC"
+  | "UnknownMobile"
+  | "UnknownConsole";
 export type t = { readonly playerId: number; readonly platformId: PlatformId_t; readonly userId: string; readonly platformName: string; readonly isHost: boolean };
 export type parse = { TAG: "Ok"; _0: t } | { TAG: "Error"; _0: readError };
 export declare const parse: (_1: Buffer) => parse;

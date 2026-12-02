@@ -315,7 +315,10 @@ let fromLatest = (packet: Packet.t): PacketV1456.t =>
     })
   | NetModuleLoad(value) => PacketV1456.NetModuleLoad(netModuleFromLatest(value))
   | ServerInfo(_) => PacketV1456.ServerInfo()
-  | PlayerPlatformInfo(value) => PacketV1456.PlayerPlatformInfo(Obj.magic(value))
+  | PlayerPlatformInfo(value) =>
+    let platformId = value.platformId->Packet.PlayerPlatformInfo.PlatformId.toInt
+      ->PacketV1456.PlayerPlatformInfo.PlatformId.fromInt->Option.getOr(None)
+    PacketV1456.PlayerPlatformInfo({playerId: value.playerId, platformId})
   | packet => Obj.magic(packet)
   }
 

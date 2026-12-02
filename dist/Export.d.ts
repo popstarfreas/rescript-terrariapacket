@@ -765,7 +765,7 @@ export declare namespace EmoteBubblePacket {
     export {
         target_2 as target,
         anchor_3 as anchor,
-        t_269 as t,
+        t_270 as t,
         parse_119 as parse,
         toBuffer_117 as toBuffer
     }
@@ -1272,7 +1272,7 @@ declare function fromInt_3(n: number): t_238 | undefined;
 
 declare function fromInt_4(n: number): t_260 | undefined;
 
-declare function fromInt_5(n: number): t_267 | undefined;
+declare function fromInt_5(n: number): t_268 | undefined;
 
 declare type fromLatestIfNeeded =
 | "PacketStructureIsSame"
@@ -1286,7 +1286,7 @@ declare type fromLatestIfNeeded_2 =
 
 declare type fromLatestIfNeeded_3 =
 | "PacketStructureIsSame"
-| { TAG: "ConvertedFromLatest"; _0: t_265 }
+| { TAG: "ConvertedFromLatest"; _0: t_266 }
 | "DiscardAsNotExists";
 
 declare function getOr<A>(a: A[], index: number, or: A): A;
@@ -1382,7 +1382,7 @@ export declare namespace ItemDropInstancedUpdatePacket {
 export declare namespace ItemDropModifyPacket {
     export {
         color_3 as color,
-        t_268 as t,
+        t_269 as t,
         parseOk_102 as parseOk,
         parseError_103 as parseError,
         parse_118 as parse,
@@ -1838,7 +1838,7 @@ declare type LazyPacket_t_3 =
 | { TAG: "ItemOwner"; _0: LazyPacket_lazyParsed_3<t_20> }
 | { TAG: "NpcUpdate"; _0: LazyPacket_lazyParsed_3<t_110> }
 | { TAG: "NpcItemStrike"; _0: LazyPacket_lazyParsed_3<t_125> }
-| { TAG: "ProjectileSync"; _0: LazyPacket_lazyParsed_3<t_105> }
+| { TAG: "ProjectileSync"; _0: LazyPacket_lazyParsed_3<t_263> }
 | { TAG: "NpcStrike"; _0: LazyPacket_lazyParsed_3<t_126> }
 | { TAG: "ProjectileDestroy"; _0: LazyPacket_lazyParsed_3<t_127> }
 | { TAG: "PvpToggle"; _0: LazyPacket_lazyParsed_3<t_128> }
@@ -1973,8 +1973,8 @@ declare type LazyPacket_t_3 =
 | { TAG: "ItemDropPosition"; _0: LazyPacket_lazyParsed_3<t_85> }
 | { TAG: "HostToken"; _0: LazyPacket_lazyParsed_3<t_82> }
 | { TAG: "DamageNPCAck"; _0: LazyPacket_lazyParsed_3<t_233> }
-| { TAG: "ServerInfo"; _0: LazyPacket_lazyParsed_3<t_263> }
-| { TAG: "PlayerPlatformInfo"; _0: LazyPacket_lazyParsed_3<t_264> };
+| { TAG: "ServerInfo"; _0: LazyPacket_lazyParsed_3<t_264> }
+| { TAG: "PlayerPlatformInfo"; _0: LazyPacket_lazyParsed_3<t_265> };
 
 declare type LazyPacket_t_4 =
     { TAG: "ConnectRequest"; _0: LazyPacket_lazyParsed_4<t_114> }
@@ -1983,7 +1983,7 @@ declare type LazyPacket_t_4 =
 | { TAG: "PlayerInfo"; _0: LazyPacket_lazyParsed_4<t_100> }
 | { TAG: "PlayerInventorySlot"; _0: LazyPacket_lazyParsed_4<t_102> }
 | { TAG: "WorldDataRequest"; _0: LazyPacket_lazyParsed_4<t_117> }
-| { TAG: "WorldInfo"; _0: LazyPacket_lazyParsed_4<t_266> }
+| { TAG: "WorldInfo"; _0: LazyPacket_lazyParsed_4<t_267> }
 | { TAG: "InitialTileSectionsRequest"; _0: LazyPacket_lazyParsed_4<t_83> }
 | { TAG: "Status"; _0: LazyPacket_lazyParsed_4<t_118> }
 | { TAG: "TileSectionSend"; _0: LazyPacket_lazyParsed_4<t_68> }
@@ -2000,7 +2000,7 @@ declare type LazyPacket_t_4 =
 | { TAG: "ItemOwner"; _0: LazyPacket_lazyParsed_4<t_20> }
 | { TAG: "NpcUpdate"; _0: LazyPacket_lazyParsed_4<t_110> }
 | { TAG: "NpcItemStrike"; _0: LazyPacket_lazyParsed_4<t_125> }
-| { TAG: "ProjectileSync"; _0: LazyPacket_lazyParsed_4<t_105> }
+| { TAG: "ProjectileSync"; _0: LazyPacket_lazyParsed_4<t_263> }
 | { TAG: "NpcStrike"; _0: LazyPacket_lazyParsed_4<t_126> }
 | { TAG: "ProjectileDestroy"; _0: LazyPacket_lazyParsed_4<t_127> }
 | { TAG: "PvpToggle"; _0: LazyPacket_lazyParsed_4<t_128> }
@@ -2135,8 +2135,8 @@ declare type LazyPacket_t_4 =
 | { TAG: "ItemDropPosition"; _0: LazyPacket_lazyParsed_4<t_85> }
 | { TAG: "HostToken"; _0: LazyPacket_lazyParsed_4<t_82> }
 | { TAG: "DamageNPCAck"; _0: LazyPacket_lazyParsed_4<t_233> }
-| { TAG: "ServerInfo"; _0: LazyPacket_lazyParsed_4<t_263> }
-| { TAG: "PlayerPlatformInfo"; _0: LazyPacket_lazyParsed_4<t_264> };
+| { TAG: "ServerInfo"; _0: LazyPacket_lazyParsed_4<t_264> }
+| { TAG: "PlayerPlatformInfo"; _0: LazyPacket_lazyParsed_4<t_265> };
 
 export declare namespace LeashedEntityAnchorInsertItemPacket {
     export {
@@ -2627,7 +2627,7 @@ declare function packetName_2(packetType: t_238): string;
 
 declare function packetName_3(packetType: t_260): string;
 
-declare function packetName_4(packetType: t_267): string;
+declare function packetName_4(packetType: t_268): string;
 
 export declare namespace PacketType {
     export {
@@ -2661,7 +2661,7 @@ export declare namespace PacketTypeV1458 {
         fromInt_5 as fromInt,
         toInt_5 as toInt,
         packetName_4 as packetName,
-        t_267 as t
+        t_268 as t
     }
 }
 
@@ -2691,7 +2691,7 @@ export declare namespace PacketV1457 {
 
 export declare namespace PacketV1458 {
     export {
-        t_265 as t,
+        t_266 as t,
         LazyPacket_lazyParsed_4 as LazyPacket_lazyParsed,
         LazyPacket_t_4 as LazyPacket_t,
         toBufferResult_4 as toBufferResult,
@@ -2838,14 +2838,14 @@ declare const parse_116: (_1: Buffer) => parse_116;
 declare const parse_117: (
 buffer: Buffer,
 fromServer: boolean,
-ignore?: t_267[],
-) => parseResult<t_265>;
+ignore?: t_268[],
+) => parseResult<t_266>;
 
 declare type parse_118 = parseOk_102 | parseError_103;
 
 declare const parse_118: (_1: Buffer) => parse_118;
 
-declare type parse_119 = { TAG: "Ok"; _0: t_269 } | { TAG: "Error"; _0: readError };
+declare type parse_119 = { TAG: "Ok"; _0: t_270 } | { TAG: "Error"; _0: readError };
 
 declare const parse_119: (_1: Buffer) => parse_119;
 
@@ -3551,9 +3551,9 @@ declare type parseOk_100 = { TAG: "Ok"; _0: t_111 };
 
 declare type parseOk_101 = { TAG: "Ok"; _0: t_262 };
 
-declare type parseOk_102 = { TAG: "Ok"; _0: t_268 };
+declare type parseOk_102 = { TAG: "Ok"; _0: t_269 };
 
-declare type parseOk_103 = { TAG: "Ok"; _0: t_266 };
+declare type parseOk_103 = { TAG: "Ok"; _0: t_267 };
 
 declare type parseOk_11 = { TAG: "Ok"; _0: t_11 };
 
@@ -3886,7 +3886,11 @@ declare type PlatformId_t =
 | "Editor"
 | "Nintendo"
 | "Steam"
-| "GameCenter";
+| "GameCenter"
+| "Google"
+| "UnknownPC"
+| "UnknownMobile"
+| "UnknownConsole";
 
 declare type PlatformId_t_2 =
 | "None"
@@ -4603,6 +4607,8 @@ declare type t_105 = {
     readonly position: Float_t;
     readonly velocity: Float_t;
     readonly projectileType: number;
+    readonly updateExistingOnly?: boolean;
+    readonly createOnReceiver?: boolean;
     readonly ai: [undefined | number, undefined | number, undefined | number];
     readonly bannerIdToRespondTo: undefined | number;
     readonly damage: undefined | number;
@@ -6511,7 +6517,7 @@ declare type t_261 =
 | { TAG: "ItemOwner"; _0: t_20 }
 | { TAG: "NpcUpdate"; _0: t_110 }
 | { TAG: "NpcItemStrike"; _0: t_125 }
-| { TAG: "ProjectileSync"; _0: t_105 }
+| { TAG: "ProjectileSync"; _0: t_263 }
 | { TAG: "NpcStrike"; _0: t_126 }
 | { TAG: "ProjectileDestroy"; _0: t_127 }
 | { TAG: "PvpToggle"; _0: t_128 }
@@ -6646,8 +6652,8 @@ declare type t_261 =
 | { TAG: "ItemDropPosition"; _0: t_85 }
 | { TAG: "HostToken"; _0: t_82 }
 | { TAG: "DamageNPCAck"; _0: t_233 }
-| { TAG: "ServerInfo"; _0: t_263 }
-| { TAG: "PlayerPlatformInfo"; _0: t_264 };
+| { TAG: "ServerInfo"; _0: t_264 }
+| { TAG: "PlayerPlatformInfo"; _0: t_265 };
 
 declare type t_262 = {
     readonly time: number;
@@ -6732,18 +6738,30 @@ declare type t_262 = {
     readonly extraSpawnPoints: Int_t[];
 };
 
-declare type t_263 = void;
+declare type t_263 = {
+    readonly projectileKey: t_106;
+    readonly position: Float_t;
+    readonly velocity: Float_t;
+    readonly projectileType: number;
+    readonly ai: [undefined | number, undefined | number, undefined | number];
+    readonly bannerIdToRespondTo: undefined | number;
+    readonly damage: undefined | number;
+    readonly knockback: undefined | number;
+    readonly originalDamage: undefined | number;
+};
 
-declare type t_264 = { readonly playerId: number; readonly platformId: PlatformId_t_3 };
+declare type t_264 = void;
 
-declare type t_265 =
+declare type t_265 = { readonly playerId: number; readonly platformId: PlatformId_t_3 };
+
+declare type t_266 =
     { TAG: "ConnectRequest"; _0: t_114 }
 | { TAG: "Disconnect"; _0: t_115 }
 | { TAG: "PlayerSlotSet"; _0: t_116 }
 | { TAG: "PlayerInfo"; _0: t_100 }
 | { TAG: "PlayerInventorySlot"; _0: t_102 }
 | { TAG: "WorldDataRequest"; _0: t_117 }
-| { TAG: "WorldInfo"; _0: t_266 }
+| { TAG: "WorldInfo"; _0: t_267 }
 | { TAG: "InitialTileSectionsRequest"; _0: t_83 }
 | { TAG: "Status"; _0: t_118 }
 | { TAG: "TileSectionSend"; _0: t_68 }
@@ -6760,7 +6778,7 @@ declare type t_265 =
 | { TAG: "ItemOwner"; _0: t_20 }
 | { TAG: "NpcUpdate"; _0: t_110 }
 | { TAG: "NpcItemStrike"; _0: t_125 }
-| { TAG: "ProjectileSync"; _0: t_105 }
+| { TAG: "ProjectileSync"; _0: t_263 }
 | { TAG: "NpcStrike"; _0: t_126 }
 | { TAG: "ProjectileDestroy"; _0: t_127 }
 | { TAG: "PvpToggle"; _0: t_128 }
@@ -6895,10 +6913,10 @@ declare type t_265 =
 | { TAG: "ItemDropPosition"; _0: t_85 }
 | { TAG: "HostToken"; _0: t_82 }
 | { TAG: "DamageNPCAck"; _0: t_233 }
-| { TAG: "ServerInfo"; _0: t_263 }
-| { TAG: "PlayerPlatformInfo"; _0: t_264 };
+| { TAG: "ServerInfo"; _0: t_264 }
+| { TAG: "PlayerPlatformInfo"; _0: t_265 };
 
-declare type t_266 = {
+declare type t_267 = {
     readonly time: number;
     readonly dayAndMoonInfo: number;
     readonly moonPhase: number;
@@ -6983,7 +7001,7 @@ declare type t_266 = {
     readonly dungeonY: number;
 };
 
-declare type t_267 =
+declare type t_268 =
 | "ConnectRequest"
 | "Disconnect"
 | "PlayerSlotSet"
@@ -7145,7 +7163,7 @@ declare type t_267 =
 | "ServerInfo"
 | "PlayerPlatformInfo";
 
-declare type t_268 = {
+declare type t_269 = {
     readonly itemId: number;
     readonly color: color_3 | undefined;
     readonly damage: number | undefined;
@@ -7160,9 +7178,9 @@ declare type t_268 = {
     readonly notAmmo: boolean | undefined
 };
 
-declare type t_269 = { readonly id: number; readonly anchor: anchor_3 };
-
 declare type t_27 = { readonly npcId: number };
+
+declare type t_270 = { readonly id: number; readonly anchor: anchor_3 };
 
 declare type t_28 = { readonly x: number; readonly y: number; readonly npcNetId: number };
 
@@ -8027,15 +8045,15 @@ declare type toBuffer_114 = { TAG: "Ok"; _0: Buffer } | { TAG: "Error"; _0: Pack
 
 declare const toBuffer_114: (_1: t_235) => toBuffer_114;
 
-declare const toBuffer_115: (packet: t_265, fromServer: boolean) => toBufferResult_4;
+declare const toBuffer_115: (packet: t_266, fromServer: boolean) => toBufferResult_4;
 
 declare type toBuffer_116 = toBufferOk_101 | toBufferError_101;
 
-declare const toBuffer_116: (_1: t_268) => toBuffer_116;
+declare const toBuffer_116: (_1: t_269) => toBuffer_116;
 
 declare type toBuffer_117 = { TAG: "Ok"; _0: Buffer } | { TAG: "Error"; _0: PackError };
 
-declare const toBuffer_117: (_1: t_269) => toBuffer_117;
+declare const toBuffer_117: (_1: t_270) => toBuffer_117;
 
 declare type toBuffer_118 = { TAG: "Ok"; _0: Buffer } | { TAG: "Error"; _0: PackError };
 
@@ -8043,7 +8061,7 @@ declare const toBuffer_118: (_1: t_236) => toBuffer_118;
 
 declare type toBuffer_119 = toBufferOk_102 | toBufferError_102;
 
-declare const toBuffer_119: (_1: t_266) => toBuffer_119;
+declare const toBuffer_119: (_1: t_267) => toBuffer_119;
 
 declare type toBuffer_12 = toBufferOk_12 | toBufferError_12;
 
@@ -8867,7 +8885,7 @@ declare function toInt_3(packetType: t_238): number;
 
 declare function toInt_4(packetType: t_260): number;
 
-declare function toInt_5(packetType: t_267): number;
+declare function toInt_5(packetType: t_268): number;
 
 declare type toLatestIfNeeded =
 | "PacketStructureIsSame"
@@ -8890,7 +8908,7 @@ declare const toPacketName_2: (packet: t_239) => string;
 
 declare const toPacketName_3: (packet: t_261) => string;
 
-declare const toPacketName_4: (packet: t_265) => string;
+declare const toPacketName_4: (packet: t_266) => string;
 
 declare function toString_2(data: CreativePower): string;
 
@@ -9059,7 +9077,7 @@ export declare namespace WorldInfoV1458Packet {
     export {
         eventInfo_4 as eventInfo,
         worldUniqueId_4 as worldUniqueId,
-        t_266 as t,
+        t_267 as t,
         parseOk_103 as parseOk,
         parseError_104 as parseError,
         parse_121 as parse,

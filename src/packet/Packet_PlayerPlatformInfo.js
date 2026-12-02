@@ -4,7 +4,71 @@ import * as PacketType$TerrariaPacket from "../PacketType.js";
 import * as ErrorAwarePacketReader$TerrariaPacket from "../ErrorAwarePacketReader.js";
 import * as ErrorAwarePacketWriter$TerrariaPacket from "../ErrorAwarePacketWriter.js";
 import Packetreader from "@popstarfreas/packetfactory/packetreader";
-import * as PacketV1457_PlayerPlatformInfo$TerrariaPacket from "../packetv1457/PacketV1457_PlayerPlatformInfo.js";
+
+function fromInt(n) {
+  switch (n) {
+    case 0 :
+      return "None";
+    case 1 :
+      return "Stadia";
+    case 2 :
+      return "XBO";
+    case 3 :
+      return "PSN";
+    case 4 :
+      return "Editor";
+    case 5 :
+      return "Nintendo";
+    case 6 :
+      return "Steam";
+    case 7 :
+      return "GameCenter";
+    case 8 :
+      return "Google";
+    case 9 :
+      return "UnknownPC";
+    case 10 :
+      return "UnknownMobile";
+    case 11 :
+      return "UnknownConsole";
+    default:
+      return;
+  }
+}
+
+function toInt(self) {
+  switch (self) {
+    case "None" :
+      return 0;
+    case "Stadia" :
+      return 1;
+    case "XBO" :
+      return 2;
+    case "PSN" :
+      return 3;
+    case "Editor" :
+      return 4;
+    case "Nintendo" :
+      return 5;
+    case "Steam" :
+      return 6;
+    case "GameCenter" :
+      return 7;
+    case "Google" :
+      return 8;
+    case "UnknownPC" :
+      return 9;
+    case "UnknownMobile" :
+      return 10;
+    case "UnknownConsole" :
+      return 11;
+  }
+}
+
+let PlatformId = {
+  fromInt: fromInt,
+  toInt: toInt
+};
 
 function parse(payload) {
   let reader = new Packetreader(payload);
@@ -16,7 +80,7 @@ function parse(payload) {
   if (e$1.TAG !== "Ok") {
     return e$1;
   }
-  let platformId = PacketV1457_PlayerPlatformInfo$TerrariaPacket.PlatformId.fromInt(e$1._0);
+  let platformId = fromInt(e$1._0);
   if (platformId === undefined) {
     return {
       TAG: "Error",
@@ -55,12 +119,10 @@ function parse(payload) {
 }
 
 function toBuffer(self) {
-  let writer = ErrorAwarePacketWriter$TerrariaPacket.packString(ErrorAwarePacketWriter$TerrariaPacket.packByte(ErrorAwarePacketWriter$TerrariaPacket.packByte(ErrorAwarePacketWriter$TerrariaPacket.setType(ErrorAwarePacketWriter$TerrariaPacket.make(), PacketType$TerrariaPacket.toInt("PlayerPlatformInfo")), self.playerId, "playerId"), PacketV1457_PlayerPlatformInfo$TerrariaPacket.PlatformId.toInt(self.platformId), "platformId"), self.userId, "userId");
+  let writer = ErrorAwarePacketWriter$TerrariaPacket.packString(ErrorAwarePacketWriter$TerrariaPacket.packByte(ErrorAwarePacketWriter$TerrariaPacket.packByte(ErrorAwarePacketWriter$TerrariaPacket.setType(ErrorAwarePacketWriter$TerrariaPacket.make(), PacketType$TerrariaPacket.toInt("PlayerPlatformInfo")), self.playerId, "playerId"), toInt(self.platformId), "platformId"), self.userId, "userId");
   let writer$1 = self.platformId === "Nintendo" ? ErrorAwarePacketWriter$TerrariaPacket.packString(writer, self.platformName, "platformName") : writer;
   return ErrorAwarePacketWriter$TerrariaPacket.data(ErrorAwarePacketWriter$TerrariaPacket.packBool(writer$1, self.isHost, "isHost"));
 }
-
-let PlatformId;
 
 export {
   PlatformId,

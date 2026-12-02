@@ -35,6 +35,7 @@ import * as PacketV1457_ItemOwner$TerrariaPacket from "./packetv1457/PacketV1457
 import * as PacketV1457_NpcStrike$TerrariaPacket from "./packetv1457/PacketV1457_NpcStrike.js";
 import * as PacketV1457_NpcUpdate$TerrariaPacket from "./packetv1457/PacketV1457_NpcUpdate.js";
 import * as Packet_ItemDropModify$TerrariaPacket from "./packet/Packet_ItemDropModify.js";
+import * as Packet_ProjectileSync$TerrariaPacket from "./packet/Packet_ProjectileSync.js";
 import * as PacketV1449_ChestPlace$TerrariaPacket from "./packetv1449/PacketV1449_ChestPlace.js";
 import * as PacketV1449_ClientUuid$TerrariaPacket from "./packetv1449/PacketV1449_ClientUuid.js";
 import * as PacketV1449_Disconnect$TerrariaPacket from "./packetv1449/PacketV1449_Disconnect.js";
@@ -89,7 +90,6 @@ import * as PacketV1456_PlayerSpectate$TerrariaPacket from "./packetv1456/Packet
 import * as PacketV1456_SectionRequest$TerrariaPacket from "./packetv1456/PacketV1456_SectionRequest.js";
 import * as PacketV1456_TileSquareSend$TerrariaPacket from "./packetv1456/PacketV1456_TileSquareSend.js";
 import * as PacketV1457_ItemDropUpdate$TerrariaPacket from "./packetv1457/PacketV1457_ItemDropUpdate.js";
-import * as PacketV1457_ProjectileSync$TerrariaPacket from "./packetv1457/PacketV1457_ProjectileSync.js";
 import * as PacketV1449_LegacySoundPlay$TerrariaPacket from "./packetv1449/PacketV1449_LegacySoundPlay.js";
 import * as PacketV1449_PlayerHealOther$TerrariaPacket from "./packetv1449/PacketV1449_PlayerHealOther.js";
 import * as PacketV1449_PlayerSpawnSelf$TerrariaPacket from "./packetv1449/PacketV1449_PlayerSpawnSelf.js";
@@ -533,7 +533,7 @@ function getParsers(packetType, fromServer) {
     case "ProjectileSync" :
       return {
         TAG: "Ok",
-        _0: makeParsers(packetName, PacketV1457_ProjectileSync$TerrariaPacket.parse, a => ({
+        _0: makeParsers(packetName, Packet_ProjectileSync$TerrariaPacket.parse, a => ({
           TAG: "ProjectileSync",
           _0: a
         }), a => ({

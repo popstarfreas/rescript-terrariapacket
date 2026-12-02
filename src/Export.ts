@@ -104,7 +104,7 @@ export * as PlayerSpawnPacket from "./packetv1456/PacketV1456_PlayerSpawn.js";
 export * as PlayerInventorySlotPacket from "./packetv1456/PacketV1456_PlayerInventorySlot.js";
 export * as PlayerHealthPacket from "./packetv1449/PacketV1449_PlayerHealth.js";
 export * as ClientUuidPacket from "./packetv1449/PacketV1449_ClientUuid.js";
-export * as ProjectileSyncPacket from "./packetv1457/PacketV1457_ProjectileSync.js";
+export * as ProjectileSyncPacket from "./packet/Packet_ProjectileSync.js";
 export * as PlayerDamagePacket from "./packet/Packet_PlayerDamage.js";
 export * as WorldInfoPacket from "./packet/Packet_WorldInfo.js";
 export * as PlayerActivePacket from "./packetv1449/PacketV1449_PlayerActive.js";

@@ -18003,9 +18003,9 @@ function toBuffer98(self) {
   return data(packString(setType(make(), toInt("ClientUuid")), self.uuid, "uuid"));
 }
 
-// src/packetv1457/PacketV1457_ProjectileSync.js
-var PacketV1457_ProjectileSync_exports = {};
-__export(PacketV1457_ProjectileSync_exports, {
+// src/packet/Packet_ProjectileSync.js
+var Packet_ProjectileSync_exports = {};
+__export(Packet_ProjectileSync_exports, {
   Decode: () => Decode34,
   Encode: () => Encode34,
   parse: () => parse102,
@@ -18029,7 +18029,7 @@ function toInt11(self) {
   return self.spawner & 255 | (self.index & 1023) << 8 | (self.generation & 16383) << 18;
 }
 
-// src/packetv1457/PacketV1457_ProjectileSync.js
+// src/packet/Packet_ProjectileSync.js
 function parse102(payload) {
   let reader = new packetreader_default(payload);
   let e = readInt32(reader, "projectileKey");
@@ -18077,6 +18077,7 @@ function parse102(payload) {
   if (e$7.TAG !== "Ok") {
     return e$7;
   }
+  let flags23 = e$7._0;
   let e$9;
   if (flag1(flags)) {
     let e$10 = readSingle(reader, "ai0");
@@ -18174,7 +18175,7 @@ function parse102(payload) {
     return e$19;
   }
   let e$21;
-  if (flag1(e$7._0)) {
+  if (flag1(flags23)) {
     let e$22 = readSingle(reader, "ai2");
     e$21 = e$22.TAG === "Ok" ? {
       TAG: "Ok",
@@ -18208,7 +18209,9 @@ function parse102(payload) {
         bannerIdToRespondTo: e$13._0,
         damage: e$15._0,
         knockback: e$17._0,
-        originalDamage: e$19._0
+        originalDamage: e$19._0,
+        updateExistingOnly: flag2(flags23),
+        createOnReceiver: flag3(flags23)
       }
     };
   } else {
@@ -18228,7 +18231,7 @@ function toBuffer99(self) {
   let ai2 = match[2];
   let ai1 = match[1];
   let ai0 = match[0];
-  let flags23 = fromFlags(isSome(ai2), false, false, false, false, false, false, false);
+  let flags23 = fromFlags(isSome(ai2), getOr(self.updateExistingOnly, false), getOr(self.createOnReceiver, false), false, false, false, false, false);
   let flags = fromFlags(isSome(ai0), isSome(ai1), toByte(flags23) !== 0, isSome(self.bannerIdToRespondTo), isSome(self.damage), isSome(self.knockback), isSome(self.originalDamage), false);
   let writer = packByte(packInt16(packSingle(packSingle(packSingle(packSingle(packInt32(setType(make(), toInt5("ProjectileSync")), toInt11(self.projectileKey), "projectileKey"), self.position.x, "positionX"), self.position.y, "positionY"), self.velocity.x, "velocityX"), self.velocity.y, "velocityY"), self.projectileType, "projectileType"), toByte(flags), "flags");
   let writer$1 = flag3(flags) ? packByte(writer, toByte(flags23), "flags2") : writer;
@@ -19464,7 +19467,7 @@ function toBuffer104(self) {
 // src/Parser.js
 var Parser_exports = {};
 __export(Parser_exports, {
-  parse: () => parse165,
+  parse: () => parse164,
   parseLazy: () => parseLazy
 });
 
@@ -20531,12 +20534,10 @@ function toBuffer126(self) {
 // src/packet/Packet_PlayerPlatformInfo.js
 var Packet_PlayerPlatformInfo_exports = {};
 __export(Packet_PlayerPlatformInfo_exports, {
-  PlatformId: () => PlatformId2,
-  parse: () => parse131,
-  toBuffer: () => toBuffer128
+  PlatformId: () => PlatformId,
+  parse: () => parse130,
+  toBuffer: () => toBuffer127
 });
-
-// src/packetv1457/PacketV1457_PlayerPlatformInfo.js
 function fromInt13(n) {
   switch (n) {
     case 0:
@@ -20555,6 +20556,14 @@ function fromInt13(n) {
       return "Steam";
     case 7:
       return "GameCenter";
+    case 8:
+      return "Google";
+    case 9:
+      return "UnknownPC";
+    case 10:
+      return "UnknownMobile";
+    case 11:
+      return "UnknownConsole";
     default:
       return;
   }
@@ -20577,6 +20586,14 @@ function toInt13(self) {
       return 6;
     case "GameCenter":
       return 7;
+    case "Google":
+      return 8;
+    case "UnknownPC":
+      return 9;
+    case "UnknownMobile":
+      return 10;
+    case "UnknownConsole":
+      return 11;
   }
 }
 var PlatformId = {
@@ -20593,42 +20610,7 @@ function parse130(payload) {
   if (e$1.TAG !== "Ok") {
     return e$1;
   }
-  let platformId = e$1._0;
-  let platformId$1 = fromInt13(platformId);
-  if (platformId$1 !== void 0) {
-    return {
-      TAG: "Ok",
-      _0: {
-        playerId: e._0,
-        platformId: platformId$1
-      }
-    };
-  } else {
-    return {
-      TAG: "Error",
-      _0: {
-        context: "PacketV1457_PlayerPlatformInfo.parse",
-        error: new Error("Unknown platformId " + platformId.toString())
-      }
-    };
-  }
-}
-function toBuffer127(self) {
-  return data(packByte(packByte(setType(make(), toInt5("PlayerPlatformInfo")), self.playerId, "playerId"), toInt13(self.platformId), "platformId"));
-}
-
-// src/packet/Packet_PlayerPlatformInfo.js
-function parse131(payload) {
-  let reader = new packetreader_default(payload);
-  let e = readByte(reader, "playerId");
-  if (e.TAG !== "Ok") {
-    return e;
-  }
-  let e$1 = readByte(reader, "platformId");
-  if (e$1.TAG !== "Ok") {
-    return e$1;
-  }
-  let platformId = PlatformId.fromInt(e$1._0);
+  let platformId = fromInt13(e$1._0);
   if (platformId === void 0) {
     return {
       TAG: "Error",
@@ -20665,15 +20647,14 @@ function parse131(payload) {
     return e$4;
   }
 }
-function toBuffer128(self) {
-  let writer = packString(packByte(packByte(setType(make(), toInt("PlayerPlatformInfo")), self.playerId, "playerId"), PlatformId.toInt(self.platformId), "platformId"), self.userId, "userId");
+function toBuffer127(self) {
+  let writer = packString(packByte(packByte(setType(make(), toInt("PlayerPlatformInfo")), self.playerId, "playerId"), toInt13(self.platformId), "platformId"), self.userId, "userId");
   let writer$1 = self.platformId === "Nintendo" ? packString(writer, self.platformName, "platformName") : writer;
   return data(packBool(writer$1, self.isHost, "isHost"));
 }
-var PlatformId2;
 
 // src/packetv1449/PacketV1449_GoodEvilUpdate.js
-function parse132(payload) {
+function parse131(payload) {
   let reader = new packetreader_default(payload);
   let e = readByte(reader, "good");
   if (e.TAG !== "Ok") {
@@ -20697,12 +20678,12 @@ function parse132(payload) {
     return e$2;
   }
 }
-function toBuffer129(self) {
+function toBuffer128(self) {
   return data(packByte(packByte(packByte(setType(make(), toInt("GoodEvilUpdate")), self.good, "good"), self.evil, "evil"), self.blood, "blood"));
 }
 
 // src/packetv1449/PacketV1449_ItemFramePlace.js
-function parse133(payload) {
+function parse132(payload) {
   let reader = new packetreader_default(payload);
   let e = readInt16(reader, "x");
   if (e.TAG !== "Ok") {
@@ -20736,12 +20717,12 @@ function parse133(payload) {
     return e$4;
   }
 }
-function toBuffer130(self) {
+function toBuffer129(self) {
   return data(packInt16(packByte(packInt16(packInt16(packInt16(setType(make(), toInt("ItemFramePlace")), self.x, "x"), self.y, "y"), self.itemId, "itemId"), self.prefix, "prefix"), self.stack, "stack"));
 }
 
 // src/packetv1449/PacketV1449_LucyAxeMessage.js
-function parse134(payload) {
+function parse133(payload) {
   let reader = new packetreader_default(payload);
   let e = readByte(reader, "source");
   if (e.TAG !== "Ok") {
@@ -20789,12 +20770,12 @@ function parse134(payload) {
     }
   };
 }
-function toBuffer131(self) {
+function toBuffer130(self) {
   return data(packInt32(packInt32(packSingle(packSingle(packByte(packByte(setType(make(), toInt("LucyAxeMessage")), self.source, "source"), self.variant, "variant"), self.velocity.x, "velocityX"), self.velocity.y, "velocityY"), self.position.x, "positionX"), self.position.y, "positionY"));
 }
 
 // src/packetv1449/PacketV1449_LegacySoundPlay.js
-function parse135(payload) {
+function parse134(payload) {
   let reader = new packetreader_default(payload);
   let e = readSingle(reader, "x");
   if (e.TAG !== "Ok") {
@@ -20849,7 +20830,7 @@ function parse135(payload) {
     return e$6;
   }
 }
-function toBuffer132(self) {
+function toBuffer131(self) {
   let flags = fromFlags(isSome(self.styleOverride), isSome(self.volumeOverride), isSome(self.pitchOverride), false, false, false, false, false);
   let writer = packByte(packUInt16(packSingle(packSingle(setType(make(), toInt("LegacySoundPlay")), self.position.x, "x"), self.position.y, "y"), self.soundIndex, "soundIndex"), toByte(flags), "flags");
   let v = self.styleOverride;
@@ -20868,7 +20849,7 @@ function toBuffer132(self) {
 }
 
 // src/packetv1449/PacketV1449_PlayerHealOther.js
-function parse136(payload) {
+function parse135(payload) {
   let reader = new packetreader_default(payload);
   let e = readByte(reader, "playerId");
   if (e.TAG !== "Ok") {
@@ -20887,23 +20868,23 @@ function parse136(payload) {
     return e$1;
   }
 }
-function toBuffer133(self) {
+function toBuffer132(self) {
   return data(packInt16(packByte(setType(make(), toInt("PlayerHealOther")), self.playerId, "playerId"), self.healAmount, "healAmount"));
 }
 
 // src/packetv1449/PacketV1449_PlayerSpawnSelf.js
-function parse137(_payload) {
+function parse136(_payload) {
   return {
     TAG: "Ok",
     _0: void 0
   };
 }
-function toBuffer134(_self) {
+function toBuffer133(_self) {
   return data(setType(make(), toInt("PlayerSpawnSelf")));
 }
 
 // src/packetv1449/PacketV1449_CombatTextCreate.js
-function parse138(payload) {
+function parse137(payload) {
   let reader = new packetreader_default(payload);
   let e = readSingle(reader, "x");
   if (e.TAG !== "Ok") {
@@ -20932,12 +20913,12 @@ function parse138(payload) {
     return e$3;
   }
 }
-function toBuffer135(self) {
+function toBuffer134(self) {
   return data(packNetworkText(packColor(packSingle(packSingle(setType(make(), toInt("CombatTextCreate")), self.x, "x"), self.y, "y"), self.color, "color"), self.text, "text"));
 }
 
 // src/packetv1449/PacketV1449_NpcSpecialEffect.js
-function parse139(payload) {
+function parse138(payload) {
   let reader = new packetreader_default(payload);
   let e = readByte(reader, "playerId");
   if (e.TAG !== "Ok") {
@@ -20956,23 +20937,23 @@ function parse139(payload) {
     return e$1;
   }
 }
-function toBuffer136(self) {
+function toBuffer135(self) {
   return data(packByte(packByte(setType(make(), toInt("NpcSpecialEffect")), self.playerId, "playerId"), self.effectType, "effectType"));
 }
 
 // src/packetv1449/PacketV1449_PasswordRequired.js
-function parse140(_payload) {
+function parse139(_payload) {
   return {
     TAG: "Ok",
     _0: void 0
   };
 }
-function toBuffer137(_self) {
+function toBuffer136(_self) {
   return data(setType(make(), toInt("PasswordRequired")));
 }
 
 // src/packetv1449/PacketV1449_EventNotification.js
-function parse141(payload) {
+function parse140(payload) {
   let reader = new packetreader_default(payload);
   let e = readInt16(reader, "eventId");
   if (e.TAG === "Ok") {
@@ -20986,12 +20967,12 @@ function parse141(payload) {
     return e;
   }
 }
-function toBuffer138(self) {
+function toBuffer137(self) {
   return data(packInt16(setType(make(), toInt("EventNotification")), self.eventId, "eventId"));
 }
 
 // src/packetv1449/PacketV1449_GolfBallLandInCup.js
-function parse142(payload) {
+function parse141(payload) {
   let reader = new packetreader_default(payload);
   let e = readByte(reader, "playerId");
   if (e.TAG !== "Ok") {
@@ -21025,12 +21006,12 @@ function parse142(payload) {
     return e$4;
   }
 }
-function toBuffer139(self) {
+function toBuffer138(self) {
   return data(packUInt16(packUInt16(packUInt16(packUInt16(packByte(setType(make(), toInt("GolfBallLandInCup")), self.playerId, "playerId"), self.cupX, "cupX"), self.cupY, "cupY"), self.projId, "projId"), self.projType, "projType"));
 }
 
 // src/packetv1449/PacketV1449_MassWireOperation.js
-function parse143(payload) {
+function parse142(payload) {
   let reader = new packetreader_default(payload);
   let e = readInt16(reader, "startX");
   if (e.TAG !== "Ok") {
@@ -21064,12 +21045,12 @@ function parse143(payload) {
     return e$4;
   }
 }
-function toBuffer140(self) {
+function toBuffer139(self) {
   return data(packByte(packInt16(packInt16(packInt16(packInt16(setType(make(), toInt("MassWireOperation")), self.startX, "startX"), self.startY, "startY"), self.endX, "endX"), self.endY, "endY"), self.toolMode, "toolMode"));
 }
 
 // src/packetv1449/PacketV1449_MoonLordCountdown.js
-function parse144(payload) {
+function parse143(payload) {
   let reader = new packetreader_default(payload);
   let e = readInt32(reader, "maxMoonLordCountdown");
   if (e.TAG !== "Ok") {
@@ -21088,12 +21069,12 @@ function parse144(payload) {
     return e$1;
   }
 }
-function toBuffer141(self) {
+function toBuffer140(self) {
   return data(packInt32(packInt32(setType(make(), toInt("MoonLordCountdown")), self.maxMoonLordCountdown, "maxMoonLordCountdown"), self.moonLordCountdown, "moonLordCountdown"));
 }
 
 // src/packetv1449/PacketV1449_RevengeMarkerSync.js
-function parse145(payload) {
+function parse144(payload) {
   let reader = new packetreader_default(payload);
   let e = readInt32(reader, "uniqueId");
   if (e.TAG !== "Ok") {
@@ -21154,17 +21135,17 @@ function parse145(payload) {
     return e$9;
   }
 }
-function toBuffer142(self) {
+function toBuffer141(self) {
   return data(packBool(packSingle(packInt32(packInt32(packInt32(packSingle(packInt32(packSingle(packSingle(packInt32(setType(make(), toInt("RevengeMarkerSync")), self.uniqueId, "uniqueId"), self.position.x, "posX"), self.position.y, "posY"), self.npcNetId, "npcNetId"), self.npcHpPercent, "npcHpPercent"), self.npcTypeAgainstDiscouragement, "npcTypeAgainstDiscouragement"), self.npcAiStyleAgainstDiscouragement, "npcAiStyleAgainstDiscouragement"), self.coinValue, "coinValue"), self.baseValue, "baseValue"), self.spawnedFromStatue, "spawnedFromStatue"));
 }
 
 // src/packetv1457/PacketV1457_ProjectileDestroy.js
 var PacketV1457_ProjectileDestroy_exports = {};
 __export(PacketV1457_ProjectileDestroy_exports, {
-  parse: () => parse146,
-  toBuffer: () => toBuffer143
+  parse: () => parse145,
+  toBuffer: () => toBuffer142
 });
-function parse146(payload) {
+function parse145(payload) {
   let reader = new packetreader_default(payload);
   let e = readInt32(reader, "projectileKey");
   if (e.TAG !== "Ok") {
@@ -21190,12 +21171,12 @@ function parse146(payload) {
     return e$2;
   }
 }
-function toBuffer143(self) {
+function toBuffer142(self) {
   return data(packSingle(packSingle(packInt32(setType(make(), toInt5("ProjectileDestroy")), toInt11(self.projectileKey), "projectileKey"), self.position.x, "positionX"), self.position.y, "positionY"));
 }
 
 // src/packetv1449/PacketV1449_CombatNumberCreate.js
-function parse147(payload) {
+function parse146(payload) {
   let reader = new packetreader_default(payload);
   let e = readSingle(reader, "x");
   if (e.TAG !== "Ok") {
@@ -21224,12 +21205,12 @@ function parse147(payload) {
     return e$3;
   }
 }
-function toBuffer144(self) {
+function toBuffer143(self) {
   return data(packInt32(packColor(packSingle(packSingle(setType(make(), toInt("CombatNumberCreate")), self.x, "x"), self.y, "y"), self.color, "color"), self.amount, "amount"));
 }
 
 // src/packetv1449/PacketV1449_MinionTargetUpdate.js
-function parse148(payload) {
+function parse147(payload) {
   let reader = new packetreader_default(payload);
   let e = readByte(reader, "playerId");
   if (e.TAG !== "Ok") {
@@ -21253,12 +21234,12 @@ function parse148(payload) {
     return e$2;
   }
 }
-function toBuffer145(self) {
+function toBuffer144(self) {
   return data(packSingle(packSingle(packByte(setType(make(), toInt("MinionTargetUpdate")), self.playerId, "playerId"), self.x, "x"), self.y, "y"));
 }
 
 // src/packetv1449/PacketV1449_ActiveContainerSync.js
-function parse149(payload) {
+function parse148(payload) {
   let reader = new packetreader_default(payload);
   let e = readInt16(reader, "chestId");
   if (e.TAG !== "Ok") {
@@ -21296,13 +21277,13 @@ function parse149(payload) {
     return e$4;
   }
 }
-function toBuffer146(self) {
+function toBuffer145(self) {
   let writer = packByte(packInt16(packInt16(packInt16(setType(make(), toInt("ActiveContainerSync")), self.chestId, "chestId"), self.x, "x"), self.y, "y"), self.nameLength, "nameLength");
   return data(self.nameLength > 0 && self.nameLength <= 20 ? packString(writer, self.name, "name") : writer);
 }
 
 // src/packetv1449/PacketV1449_RevengeMarkerRemove.js
-function parse150(payload) {
+function parse149(payload) {
   let reader = new packetreader_default(payload);
   let e = readInt32(reader, "markerId");
   if (e.TAG === "Ok") {
@@ -21316,12 +21297,12 @@ function parse150(payload) {
     return e;
   }
 }
-function toBuffer147(self) {
+function toBuffer146(self) {
   return data(packInt32(setType(make(), toInt("RevengeMarkerRemove")), self.markerId, "markerId"));
 }
 
 // src/packetv1449/PacketV1449_MassWireOperationPay.js
-function parse151(payload) {
+function parse150(payload) {
   let reader = new packetreader_default(payload);
   let e = readInt16(reader, "itemType");
   if (e.TAG !== "Ok") {
@@ -21345,12 +21326,12 @@ function parse151(payload) {
     return e$2;
   }
 }
-function toBuffer148(self) {
+function toBuffer147(self) {
   return data(packByte(packInt16(packInt16(setType(make(), toInt("MassWireOperationPay")), self.itemType, "itemType"), self.stack, "stack"), self.playerId, "playerId"));
 }
 
 // src/packetv1449/PacketV1449_PlayerTeleportPortal.js
-function parse152(payload) {
+function parse151(payload) {
   let reader = new packetreader_default(payload);
   let e = readByte(reader, "playerId");
   if (e.TAG !== "Ok") {
@@ -21398,12 +21379,12 @@ function parse152(payload) {
     }
   };
 }
-function toBuffer149(self) {
+function toBuffer148(self) {
   return data(packSingle(packSingle(packSingle(packSingle(packInt16(packByte(setType(make(), toInt("PlayerTeleportPortal")), self.playerId, "playerId"), self.extraInfo, "extraInfo"), self.position.x, "positionX"), self.position.y, "positionY"), self.velocity.x, "velocityX"), self.velocity.y, "velocityY"));
 }
 
 // src/packetv1449/PacketV1449_CavernMonsterTypeSync.js
-function parse153(payload) {
+function parse152(payload) {
   let reader = new packetreader_default(payload);
   let rows = make2(2, []);
   let error;
@@ -21466,7 +21447,7 @@ function packRows(writer, rows) {
   }
   ;
 }
-function toBuffer150(self) {
+function toBuffer149(self) {
   if (self.length !== 2 || self[0].length !== 3 || self[1].length !== 3) {
     return {
       TAG: "Error",
@@ -21481,7 +21462,7 @@ function toBuffer150(self) {
 }
 
 // src/packetv1449/PacketV1449_ClientSyncedInventory.js
-function parse154(_payload) {
+function parse153(_payload) {
   return {
     TAG: "Ok",
     _0: void 0
@@ -21489,7 +21470,7 @@ function parse154(_payload) {
 }
 
 // src/packetv1449/PacketV1449_FoodPlatterTryPlacing.js
-function parse155(payload) {
+function parse154(payload) {
   let reader = new packetreader_default(payload);
   let e = readInt16(reader, "x");
   if (e.TAG !== "Ok") {
@@ -21523,12 +21504,12 @@ function parse155(payload) {
     return e$4;
   }
 }
-function toBuffer151(self) {
+function toBuffer150(self) {
   return data(packInt16(packByte(packInt16(packInt16(packInt16(setType(make(), toInt("FoodPlatterTryPlacing")), self.x, "x"), self.y, "y"), self.itemId, "itemId"), self.prefix, "prefix"), self.stack, "stack"));
 }
 
 // src/packetv1449/PacketV1449_NpcKilledNotification.js
-function parse156(payload) {
+function parse155(payload) {
   let reader = new packetreader_default(payload);
   let e = readInt16(reader, "npcId");
   if (e.TAG === "Ok") {
@@ -21542,12 +21523,12 @@ function parse156(payload) {
     return e;
   }
 }
-function toBuffer152(self) {
+function toBuffer151(self) {
   return data(packInt16(setType(make(), toInt("NpcKilledNotification")), self.npcId, "npcId"));
 }
 
 // src/packetv1449/PacketV1449_ShieldStrengthsUpdate.js
-function parse157(payload) {
+function parse156(payload) {
   let reader = new packetreader_default(payload);
   let e = readUInt16(reader, "solar");
   if (e.TAG !== "Ok") {
@@ -21576,34 +21557,34 @@ function parse157(payload) {
     return e$3;
   }
 }
-function toBuffer153(self) {
+function toBuffer152(self) {
   return data(packUInt16(packUInt16(packUInt16(packUInt16(setType(make(), toInt("ShieldStrengthsUpdate")), self.solar, "solar"), self.vortex, "vortex"), self.nebula, "nebula"), self.stardust, "stardust"));
 }
 
 // src/packetv1449/PacketV1449_CrystalInvasionWipeAll.js
-function parse158(_payload) {
+function parse157(_payload) {
   return {
     TAG: "Ok",
     _0: void 0
   };
 }
-function toBuffer154(_self) {
+function toBuffer153(_self) {
   return data(setType(make(), toInt("CrystalInvasionWipeAll")));
 }
 
 // src/packetv1457/PacketV1457_ItemDropInstancedUpdate.js
 var PacketV1457_ItemDropInstancedUpdate_exports = {};
 __export(PacketV1457_ItemDropInstancedUpdate_exports, {
-  parse: () => parse159,
-  toBuffer: () => toBuffer155
+  parse: () => parse158,
+  toBuffer: () => toBuffer154
 });
-function toBuffer155(self) {
+function toBuffer154(self) {
   return Encode.toBufferWithType(self, "ItemDropInstancedUpdate");
 }
-var parse159 = parse18;
+var parse158 = parse18;
 
 // src/packetv1457/PacketV1457_PiggyBankVoidLensUpdate.js
-function parse160(payload) {
+function parse159(payload) {
   let reader = new packetreader_default(payload);
   let e = readByte(reader, "playerId");
   if (e.TAG !== "Ok") {
@@ -21641,12 +21622,12 @@ function parse160(payload) {
     return e$4;
   }
 }
-function toBuffer156(self) {
+function toBuffer155(self) {
   return data(packInt16(packInt32(packInt16(packInt32(packByte(setType(make(), toInt5("PiggyBankVoidLensUpdate")), self.playerId, "playerId"), toInt11(self.piggyBankProj.projectileKey), "piggyBankProjectileKey"), self.piggyBankProj.projectileType, "piggyBankProjectileType"), toInt11(self.voidLensChest.projectileKey), "voidLensProjectileKey"), self.voidLensChest.projectileType, "voidLensProjectileType"));
 }
 
 // src/packetv1449/PacketV1449_MinionAttackTargetUpdate.js
-function parse161(payload) {
+function parse160(payload) {
   let reader = new packetreader_default(payload);
   let e = readByte(reader, "playerId");
   if (e.TAG !== "Ok") {
@@ -21665,12 +21646,12 @@ function parse161(payload) {
     return e$1;
   }
 }
-function toBuffer157(self) {
+function toBuffer156(self) {
   return data(packInt16(packByte(setType(make(), toInt("MinionAttackTargetUpdate")), self.playerId, "playerId"), self.targetNpcId, "targetNpcId"));
 }
 
 // src/packetv1449/PacketV1449_AnglerQuestsCompletedAmount.js
-function parse162(payload) {
+function parse161(payload) {
   let reader = new packetreader_default(payload);
   let e = readByte(reader, "playerId");
   if (e.TAG !== "Ok") {
@@ -21694,12 +21675,12 @@ function parse162(payload) {
     return e$2;
   }
 }
-function toBuffer158(self) {
+function toBuffer157(self) {
   return data(packInt32(packInt32(packByte(setType(make(), toInt("AnglerQuestsCompletedAmount")), self.playerId, "playerId"), self.anglerQuestsFinished, "anglerQuestsFinished"), self.golferScoreAccumulated, "golferScoreAccumulated"));
 }
 
 // src/packetv1449/PacketV1449_CrystalInvasionSendWaitTime.js
-function parse163(payload) {
+function parse162(payload) {
   let reader = new packetreader_default(payload);
   let e = readInt32(reader, "timeLeftBetweenWaves");
   if (e.TAG === "Ok") {
@@ -21713,18 +21694,18 @@ function parse163(payload) {
     return e;
   }
 }
-function toBuffer159(self) {
+function toBuffer158(self) {
   return data(packInt32(setType(new packetwriter_default(), toInt("CrystalInvasionSendWaitTime")), self.timeLeftBetweenWaves, "timeLeftBetweenWaves"));
 }
 
 // src/packetv1449/PacketV1449_DungeonDefendersEventAttemptSkipWait.js
-function parse164(_payload) {
+function parse163(_payload) {
   return {
     TAG: "Ok",
     _0: void 0
   };
 }
-function toBuffer160(_self) {
+function toBuffer159(_self) {
   return data(setType(make(), toInt("DungeonDefendersEventAttemptSkipWait")));
 }
 
@@ -21741,22 +21722,22 @@ function mapPacket(result, packetName5, fn) {
     _0: addPacketContext(packetName5, e)
   }));
 }
-function makeParsers(packetName5, parse194, toPacket, toLazyPacket) {
-  let parseWrapped = (payload, _fromServer) => mapPacket(parse194(payload), packetName5, toPacket);
+function makeParsers(packetName5, parse195, toPacket, toLazyPacket) {
+  let parseWrapped = (payload, _fromServer) => mapPacket(parse195(payload), packetName5, toPacket);
   let parseLazyWrapped = (payload, _fromServer) => ({
     TAG: "Ok",
-    _0: toLazyPacket(make4(() => mapError(parse194(payload), (e) => addPacketContext(packetName5, e))))
+    _0: toLazyPacket(make4(() => mapError(parse195(payload), (e) => addPacketContext(packetName5, e))))
   });
   return {
     parse: parseWrapped,
     parseLazy: parseLazyWrapped
   };
 }
-function makeParsersWithFromServer(packetName5, parse194, toPacket, toLazyPacket) {
-  let parseWrapped = (payload, fromServer) => mapPacket(parse194(payload, fromServer), packetName5, toPacket);
+function makeParsersWithFromServer(packetName5, parse195, toPacket, toLazyPacket) {
+  let parseWrapped = (payload, fromServer) => mapPacket(parse195(payload, fromServer), packetName5, toPacket);
   let parseLazyWrapped = (payload, fromServer) => ({
     TAG: "Ok",
-    _0: toLazyPacket(make4(() => mapError(parse194(payload, fromServer), (e) => addPacketContext(packetName5, e))))
+    _0: toLazyPacket(make4(() => mapError(parse195(payload, fromServer), (e) => addPacketContext(packetName5, e))))
   });
   return {
     parse: parseWrapped,
@@ -22117,7 +22098,7 @@ function getParsers(packetType, fromServer) {
     case "ProjectileDestroy":
       return {
         TAG: "Ok",
-        _0: makeParsers(packetName5, parse146, (a) => ({
+        _0: makeParsers(packetName5, parse145, (a) => ({
           TAG: "ProjectileDestroy",
           _0: a
         }), (a) => ({
@@ -22168,7 +22149,7 @@ function getParsers(packetType, fromServer) {
     case "ActiveContainerSync":
       return {
         TAG: "Ok",
-        _0: makeParsers(packetName5, parse149, (a) => ({
+        _0: makeParsers(packetName5, parse148, (a) => ({
           TAG: "ActiveContainerSync",
           _0: a
         }), (a) => ({
@@ -22213,7 +22194,7 @@ function getParsers(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers(packetName5, parse140, (a) => ({
+          _0: makeParsers(packetName5, parse139, (a) => ({
             TAG: "PasswordRequired",
             _0: a
           }), (a) => ({
@@ -22355,7 +22336,7 @@ function getParsers(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers(packetName5, parse137, (a) => ({
+          _0: makeParsers(packetName5, parse136, (a) => ({
             TAG: "PlayerSpawnSelf",
             _0: a
           }), (a) => ({
@@ -22383,7 +22364,7 @@ function getParsers(packetType, fromServer) {
     case "NpcSpecialEffect":
       return {
         TAG: "Ok",
-        _0: makeParsers(packetName5, parse139, (a) => ({
+        _0: makeParsers(packetName5, parse138, (a) => ({
           TAG: "NpcSpecialEffect",
           _0: a
         }), (a) => ({
@@ -22457,7 +22438,7 @@ function getParsers(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers(packetName5, parse132, (a) => ({
+          _0: makeParsers(packetName5, parse131, (a) => ({
             TAG: "GoodEvilUpdate",
             _0: a
           }), (a) => ({
@@ -22569,7 +22550,7 @@ function getParsers(packetType, fromServer) {
     case "PlayerHealOther":
       return {
         TAG: "Ok",
-        _0: makeParsers(packetName5, parse136, (a) => ({
+        _0: makeParsers(packetName5, parse135, (a) => ({
           TAG: "PlayerHealOther",
           _0: a
         }), (a) => ({
@@ -22721,7 +22702,7 @@ function getParsers(packetType, fromServer) {
     case "AnglerQuestsCompletedAmount":
       return {
         TAG: "Ok",
-        _0: makeParsers(packetName5, parse162, (a) => ({
+        _0: makeParsers(packetName5, parse161, (a) => ({
           TAG: "AnglerQuestsCompletedAmount",
           _0: a
         }), (a) => ({
@@ -22798,7 +22779,7 @@ function getParsers(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers(packetName5, parse147, (a) => ({
+          _0: makeParsers(packetName5, parse146, (a) => ({
             TAG: "CombatNumberCreate",
             _0: a
           }), (a) => ({
@@ -22926,7 +22907,7 @@ function getParsers(packetType, fromServer) {
       } else {
         return {
           TAG: "Ok",
-          _0: makeParsers(packetName5, parse133, (a) => ({
+          _0: makeParsers(packetName5, parse132, (a) => ({
             TAG: "ItemFramePlace",
             _0: a
           }), (a) => ({
@@ -22938,7 +22919,7 @@ function getParsers(packetType, fromServer) {
     case "ItemDropInstancedUpdate":
       return {
         TAG: "Ok",
-        _0: makeParsers(packetName5, parse159, (a) => ({
+        _0: makeParsers(packetName5, parse158, (a) => ({
           TAG: "ItemDropInstancedUpdate",
           _0: a
         }), (a) => ({
@@ -23018,7 +22999,7 @@ function getParsers(packetType, fromServer) {
     case "PlayerTeleportPortal":
       return {
         TAG: "Ok",
-        _0: makeParsers(packetName5, parse152, (a) => ({
+        _0: makeParsers(packetName5, parse151, (a) => ({
           TAG: "PlayerTeleportPortal",
           _0: a
         }), (a) => ({
@@ -23030,7 +23011,7 @@ function getParsers(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers(packetName5, parse156, (a) => ({
+          _0: makeParsers(packetName5, parse155, (a) => ({
             TAG: "NpcKilledNotification",
             _0: a
           }), (a) => ({
@@ -23048,7 +23029,7 @@ function getParsers(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers(packetName5, parse141, (a) => ({
+          _0: makeParsers(packetName5, parse140, (a) => ({
             TAG: "EventNotification",
             _0: a
           }), (a) => ({
@@ -23065,7 +23046,7 @@ function getParsers(packetType, fromServer) {
     case "MinionTargetUpdate":
       return {
         TAG: "Ok",
-        _0: makeParsers(packetName5, parse148, (a) => ({
+        _0: makeParsers(packetName5, parse147, (a) => ({
           TAG: "MinionTargetUpdate",
           _0: a
         }), (a) => ({
@@ -23088,7 +23069,7 @@ function getParsers(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers(packetName5, parse157, (a) => ({
+          _0: makeParsers(packetName5, parse156, (a) => ({
             TAG: "ShieldStrengthsUpdate",
             _0: a
           }), (a) => ({
@@ -23117,7 +23098,7 @@ function getParsers(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers(packetName5, parse144, (a) => ({
+          _0: makeParsers(packetName5, parse143, (a) => ({
             TAG: "MoonLordCountdown",
             _0: a
           }), (a) => ({
@@ -23230,7 +23211,7 @@ function getParsers(packetType, fromServer) {
       } else {
         return {
           TAG: "Ok",
-          _0: makeParsers(packetName5, parse143, (a) => ({
+          _0: makeParsers(packetName5, parse142, (a) => ({
             TAG: "MassWireOperation",
             _0: a
           }), (a) => ({
@@ -23243,7 +23224,7 @@ function getParsers(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers(packetName5, parse151, (a) => ({
+          _0: makeParsers(packetName5, parse150, (a) => ({
             TAG: "MassWireOperationPay",
             _0: a
           }), (a) => ({
@@ -23308,7 +23289,7 @@ function getParsers(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers(packetName5, parse158, (a) => ({
+          _0: makeParsers(packetName5, parse157, (a) => ({
             TAG: "CrystalInvasionWipeAll",
             _0: a
           }), (a) => ({
@@ -23325,7 +23306,7 @@ function getParsers(packetType, fromServer) {
     case "MinionAttackTargetUpdate":
       return {
         TAG: "Ok",
-        _0: makeParsers(packetName5, parse161, (a) => ({
+        _0: makeParsers(packetName5, parse160, (a) => ({
           TAG: "MinionAttackTargetUpdate",
           _0: a
         }), (a) => ({
@@ -23337,7 +23318,7 @@ function getParsers(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers(packetName5, parse163, (a) => ({
+          _0: makeParsers(packetName5, parse162, (a) => ({
             TAG: "CrystalInvasionSendWaitTime",
             _0: a
           }), (a) => ({
@@ -23377,7 +23358,7 @@ function getParsers(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers(packetName5, parse138, (a) => ({
+          _0: makeParsers(packetName5, parse137, (a) => ({
             TAG: "CombatTextCreate",
             _0: a
           }), (a) => ({
@@ -23475,7 +23456,7 @@ function getParsers(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers(packetName5, parse145, (a) => ({
+          _0: makeParsers(packetName5, parse144, (a) => ({
             TAG: "RevengeMarkerSync",
             _0: a
           }), (a) => ({
@@ -23493,7 +23474,7 @@ function getParsers(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers(packetName5, parse150, (a) => ({
+          _0: makeParsers(packetName5, parse149, (a) => ({
             TAG: "RevengeMarkerRemove",
             _0: a
           }), (a) => ({
@@ -23510,7 +23491,7 @@ function getParsers(packetType, fromServer) {
     case "GolfBallLandInCup":
       return {
         TAG: "Ok",
-        _0: makeParsers(packetName5, parse142, (a) => ({
+        _0: makeParsers(packetName5, parse141, (a) => ({
           TAG: "GolfBallLandInCup",
           _0: a
         }), (a) => ({
@@ -23576,7 +23557,7 @@ function getParsers(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers(packetName5, parse135, (a) => ({
+          _0: makeParsers(packetName5, parse134, (a) => ({
             TAG: "LegacySoundPlay",
             _0: a
           }), (a) => ({
@@ -23599,7 +23580,7 @@ function getParsers(packetType, fromServer) {
       } else {
         return {
           TAG: "Ok",
-          _0: makeParsers(packetName5, parse155, (a) => ({
+          _0: makeParsers(packetName5, parse154, (a) => ({
             TAG: "FoodPlatterTryPlacing",
             _0: a
           }), (a) => ({
@@ -23641,7 +23622,7 @@ function getParsers(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers(packetName5, parse153, (a) => ({
+          _0: makeParsers(packetName5, parse152, (a) => ({
             TAG: "CavernMonsterTypeSync",
             _0: a
           }), (a) => ({
@@ -23682,7 +23663,7 @@ function getParsers(packetType, fromServer) {
       } else {
         return {
           TAG: "Ok",
-          _0: makeParsers(packetName5, parse154, (a) => ({
+          _0: makeParsers(packetName5, parse153, (a) => ({
             TAG: "ClientSyncedInventory",
             _0: a
           }), (a) => ({
@@ -23716,7 +23697,7 @@ function getParsers(packetType, fromServer) {
     case "LucyAxeMessage":
       return {
         TAG: "Ok",
-        _0: makeParsers(packetName5, parse134, (a) => ({
+        _0: makeParsers(packetName5, parse133, (a) => ({
           TAG: "LucyAxeMessage",
           _0: a
         }), (a) => ({
@@ -23727,7 +23708,7 @@ function getParsers(packetType, fromServer) {
     case "PiggyBankVoidLensUpdate":
       return {
         TAG: "Ok",
-        _0: makeParsers(packetName5, parse160, (a) => ({
+        _0: makeParsers(packetName5, parse159, (a) => ({
           TAG: "PiggyBankVoidLensUpdate",
           _0: a
         }), (a) => ({
@@ -23738,7 +23719,7 @@ function getParsers(packetType, fromServer) {
     case "DungeonDefendersEventAttemptSkipWait":
       return {
         TAG: "Ok",
-        _0: makeParsers(packetName5, parse164, (a) => ({
+        _0: makeParsers(packetName5, parse163, (a) => ({
           TAG: "DungeonDefendersEventAttemptSkipWait",
           _0: a
         }), (a) => ({
@@ -23961,7 +23942,7 @@ function getParsers(packetType, fromServer) {
     case "PlayerPlatformInfo":
       return {
         TAG: "Ok",
-        _0: makeParsers(packetName5, parse131, (a) => ({
+        _0: makeParsers(packetName5, parse130, (a) => ({
           TAG: "PlayerPlatformInfo",
           _0: a
         }), (a) => ({
@@ -23987,7 +23968,7 @@ function getParsers(packetType, fromServer) {
       };
   }
 }
-function parse165(buffer, fromServer, ignoreOpt) {
+function parse164(buffer, fromServer, ignoreOpt) {
   let ignore = ignoreOpt !== void 0 ? ignoreOpt : [];
   let match = buffer.length;
   if (!(match > 2 || match < 0)) {
@@ -24094,12 +24075,12 @@ function parseLazy(buffer, fromServer) {
 // src/ParserV1456.js
 var ParserV1456_exports = {};
 __export(ParserV1456_exports, {
-  parse: () => parse188,
+  parse: () => parse187,
   parseLazy: () => parseLazy2
 });
 
 // src/packetv1449/PacketV1449_NpcCatch.js
-function parse166(payload) {
+function parse165(payload) {
   let reader = new packetreader_default(payload);
   let e = readInt16(reader, "npcId");
   if (e.TAG !== "Ok") {
@@ -24118,12 +24099,12 @@ function parse166(payload) {
     return e$1;
   }
 }
-function toBuffer161(self) {
+function toBuffer160(self) {
   return data(packByte(packInt16(setType(make(), toInt("NpcCatch")), self.npcId, "npcId"), self.playerId, "playerId"));
 }
 
 // src/packetv1449/PacketV1449_NpcStrike.js
-function parse167(payload) {
+function parse166(payload) {
   let reader = new packetreader_default(payload);
   let e = readInt16(reader, "npcId");
   if (e.TAG !== "Ok") {
@@ -24157,12 +24138,12 @@ function parse167(payload) {
     return e$4;
   }
 }
-function toBuffer162(self) {
+function toBuffer161(self) {
   return data(packByte(packByte(packSingle(packInt16(packInt16(setType(make(), toInt("NpcStrike")), self.npcId, "npcId"), self.damage, "damage"), self.knockback, "knockback"), self.direction + 1 | 0, "direction"), self.critical ? 1 : 0, "critical"));
 }
 
 // src/packetv1456/PacketV1456_ItemOwner.js
-function parse168(payload) {
+function parse167(payload) {
   let reader = new packetreader_default(payload);
   let e = readInt16(reader, "itemDropId");
   if (e.TAG !== "Ok") {
@@ -24193,7 +24174,7 @@ function parse168(payload) {
     return e$3;
   }
 }
-function toBuffer163(self) {
+function toBuffer162(self) {
   return data(packSingle(packSingle(packByte(packInt16(setType(make(), toInt9("ItemOwner")), self.itemDropId, "itemDropId"), self.owner, "owner"), self.position.x, "positionX"), self.position.y, "positionY"));
 }
 
@@ -24235,7 +24216,7 @@ function readNpcFlags22(reader, fieldName) {
     }
   };
 }
-function parse169(payload) {
+function parse168(payload) {
   let reader = new packetreader_default(payload);
   let e = readInt16(reader, "npcSlotId");
   if (e.TAG !== "Ok") {
@@ -24511,7 +24492,7 @@ function packReleaseOwner2(writer, releaseOwner) {
     return writer;
   }
 }
-function toBuffer164(self) {
+function toBuffer163(self) {
   return data(packReleaseOwner2(packLife2(packDifficulty2(packPlayerCountScale2(packInt16(packAi2(packByte(packByte(packUInt16(packSingle(packSingle(packSingle(packSingle(packInt16(setType(make(), toInt9("NpcUpdate")), self.npcSlotId, "npcSlotId"), self.x, "x"), self.y, "y"), self.vx, "vx"), self.vy, "vy"), self.target, "target"), npcFlags12(self), "npcFlags1"), npcFlags22(self), "npcFlags2"), self.ai), self.npcTypeId, "npcTypeId"), self.playerCountScale), self.difficulty), self.life), self.releaseOwner));
 }
 
@@ -24733,7 +24714,7 @@ function readEventInfo2(reader) {
     }
   };
 }
-function parse170(payload) {
+function parse169(payload) {
   let reader = new packetreader_default(payload);
   let e = readInt32(reader, "time");
   if (e.TAG !== "Ok") {
@@ -25190,23 +25171,23 @@ function packExtraSpawnPoints2(writer, extraSpawnPoints) {
   });
   return writer$1;
 }
-function toBuffer165(self) {
+function toBuffer164(self) {
   return data(packExtraSpawnPoints2(packSingle(packUInt64(packSByte(packInt16(packInt16(packInt16(packInt16(packInt16(packInt16(packInt16(packByte(packByte(packByte(packEventInfo2(packSingle(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packInt32(packInt32(packInt32(packByte(packByte(packByte(packByte(packInt32(packInt32(packInt32(packByte(packSingle(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packUInt64(packBytes(packByte(packString(packInt32(packInt16(packInt16(packInt16(packInt16(packInt16(packInt16(packByte(packByte(packInt32(setType(make(), toInt9("WorldInfo")), self.time, "time"), self.dayAndMoonInfo, "dayAndMoonInfo"), self.moonPhase, "moonPhase"), self.maxTilesX, "maxTilesX"), self.maxTilesY, "maxTilesY"), self.spawnX, "spawnX"), self.spawnY, "spawnY"), self.worldSurface, "worldSurface"), self.rockLayer, "rockLayer"), self.worldId, "worldId"), self.worldName, "worldName"), self.gameMode, "gameMode"), asArray(self.worldUniqueId), "worldUniqueId"), self.worldGeneratorVersion, "worldGeneratorVersion"), self.moonType, "moonType"), self.treeBackground, "treeBackground"), self.treeBackground2, "treeBackground2"), self.treeBackground3, "treeBackground3"), self.treeBackground4, "treeBackground4"), self.corruptionBackground, "corruptionBackground"), self.jungleBackground, "jungleBackground"), self.snowBackground, "snowBackground"), self.hallowBackground, "hallowBackground"), self.crimsonBackground, "crimsonBackground"), self.desertBackground, "desertBackground"), self.oceanBackground, "oceanBackground"), self.mushroomBackground, "mushroomBackground"), self.underworldBackground, "underworldBackground"), self.iceBackStyle, "iceBackStyle"), self.jungleBackStyle, "jungleBackStyle"), self.hellBackStyle, "hellBackStyle"), self.windSpeedSet, "windSpeedSet"), self.cloudNumber, "cloudNumber"), self.tree1, "tree1"), self.tree2, "tree2"), self.tree3, "tree3"), self.treeStyle1, "treeStyle1"), self.treeStyle2, "treeStyle2"), self.treeStyle3, "treeStyle3"), self.treeStyle4, "treeStyle4"), self.caveBack1, "caveBack1"), self.caveBack2, "caveBack2"), self.caveBack3, "caveBack3"), self.caveBackStyle1, "caveBackStyle1"), self.caveBackStyle2, "caveBackStyle2"), self.caveBackStyle3, "caveBackStyle3"), self.caveBackStyle4, "caveBackStyle4"), self.forest1TreeTopStyle, "forest1TreeTopStyle"), self.forest2TreeTopStyle, "forest2TreeTopStyle"), self.forest3TreeTopStyle, "forest3TreeTopStyle"), self.forest4TreeTopStyle, "forest4TreeTopStyle"), self.corruptionTreeTopStyle, "corruptionTreeTopStyle"), self.jungleTreeTopStyle, "jungleTreeTopStyle"), self.snowTreeTopStyle, "snowTreeTopStyle"), self.hallowTreeTopStyle, "hallowTreeTopStyle"), self.crimsonTreeTopStyle, "crimsonTreeTopStyle"), self.desertTreeTopStyle, "desertTreeTopStyle"), self.oceanTreeTopStyle, "oceanTreeTopStyle"), self.glowingMushroomTreeTopStyle, "glowingMushroomTreeTopStyle"), self.underworldTreeTopStyle, "underworldTreeTopStyle"), self.rain, "rain"), self.eventInfo), toByte(fromFlags(self.lowTiles, false, false, false, false, false, false, false)), "lowTiles"), self.sundialCooldown, "sundialCooldown"), self.moondialCooldown, "moondialCooldown"), self.copperOreTier, "copperOreTier"), self.ironOreTier, "ironOreTier"), self.silverOreTier, "silverOreTier"), self.goldOreTier, "goldOreTier"), self.cobaltOreTier, "cobaltOreTier"), self.mythrilOreTier, "mythrilOreTier"), self.adamantiteOreTier, "adamantiteOreTier"), self.invasionType, "invasionType"), self.lobbyId, "lobbyId"), self.sandstormSeverity, "sandstormSeverity"), self.extraSpawnPoints));
 }
 
 // src/packetv1456/PacketV1456_ServerInfo.js
-function parse171(_payload) {
+function parse170(_payload) {
   return {
     TAG: "Ok",
     _0: void 0
   };
 }
-function toBuffer166(_self) {
+function toBuffer165(_self) {
   return data(setType(make(), toInt9("ServerInfo")));
 }
 
 // src/packetv1449/PacketV1449_EmoteBubble.js
-function parse172(payload) {
+function parse171(payload) {
   let reader = new packetreader_default(payload);
   let e = readInt32(reader, "id");
   if (e.TAG !== "Ok") {
@@ -25278,7 +25259,7 @@ function parse172(payload) {
     return e$5;
   }
 }
-function toBuffer167(self) {
+function toBuffer166(self) {
   let writer = packInt32(setType(make(), toInt("EmoteBubble")), self.id, "id");
   let details = self.anchor;
   if (typeof details !== "object") {
@@ -25319,7 +25300,7 @@ function dodgeToByte2(d) {
       return 4;
   }
 }
-function parse173(payload) {
+function parse172(payload) {
   let reader = new packetreader_default(payload);
   let e = readByte(reader, "playerId");
   if (e.TAG !== "Ok") {
@@ -25355,7 +25336,7 @@ function parse173(payload) {
     };
   }
 }
-function toBuffer168(self) {
+function toBuffer167(self) {
   return data(packByte(packByte(setType(make(), toInt("PlayerDodge")), self.playerId, "playerId"), dodgeToByte2(self.dodge), "dodge"));
 }
 
@@ -25374,7 +25355,7 @@ function readDamageFlags2(reader) {
     }
   };
 }
-function parse174(payload) {
+function parse173(payload) {
   let reader = new packetreader_default(payload);
   let e = readByte(reader, "target");
   if (e.TAG !== "Ok") {
@@ -25415,13 +25396,13 @@ function parse174(payload) {
     return e$5;
   }
 }
-function toBuffer169(self) {
+function toBuffer168(self) {
   let damageFlags = (self2) => toByte(fromFlags(self2.critical, self2.pvp, false, false, false, false, false, false));
   return data(packSByte(packByte(packByte(packInt16(packDeathReason(packByte(setType(make(), toInt("PlayerDamage")), self.target, "target"), self.deathReason), self.damage, "damage"), self.hitDirection, "hitDirection"), damageFlags(self), "damageFlags"), self.cooldownCounter, "cooldownCounter"));
 }
 
 // src/packetv1456/PacketV1456_PlayerUpdate.js
-function parse175(payload) {
+function parse174(payload) {
   let reader = new packetreader_default(payload);
   let e = readByte(reader, "playerId");
   if (e.TAG !== "Ok") {
@@ -25681,12 +25662,12 @@ function packNetCameraTarget2(writer, netCameraTarget) {
     return writer;
   }
 }
-function toBuffer170(self) {
+function toBuffer169(self) {
   return data(packNetCameraTarget2(packPotionOfReturn2(packMountType2(packVelocity2(packSingle(packSingle(packByte(packMiscFlags32(packMiscFlags22(packMiscFlags12(packControlFlags2(packByte(setType(make(), toInt9("PlayerUpdate")), self.playerId, "playerId"), self.control, self.direction), self.pulleyDirection, self.velocity, self.vortexStealthActive, self.gravityDirection, self.shieldRaised, self.ghost, self.mountType), self.tryKeepingHoveringUp, self.isVoidVaultEnabled, self.isSitting, self.hasFinishedAnyDd2Event, self.isPettingAnimal, self.isTheAnimalBeingPetSmall, self.potionOfReturn, self.tryKeepingHoveringDown), self.isSleeping, self.autoReuseAllWeapons, self.controlDownHold, self.isOperatingAnotherEntity, self.controlUseTile, self.netCameraTarget, self.lastItemUseAttemptSuccess), self.selectedItem, "selectedItem"), self.position.x, "positionX"), self.position.y, "positionY"), self.velocity), self.mountType), self.potionOfReturn), self.netCameraTarget));
 }
 
 // src/packetv1449/PacketV1449_NpcItemStrike.js
-function parse176(payload) {
+function parse175(payload) {
   let reader = new packetreader_default(payload);
   let e = readInt16(reader, "npcId");
   if (e.TAG !== "Ok") {
@@ -25705,7 +25686,7 @@ function parse176(payload) {
     return e$1;
   }
 }
-function toBuffer171(self) {
+function toBuffer170(self) {
   return data(packByte(packInt16(setType(make(), toInt("NpcItemStrike")), self.npcId, "npcId"), self.playerId, "playerId"));
 }
 
@@ -25924,7 +25905,7 @@ function leashedEntityToBuffer2(message) {
 function unbreakableWallScanToBuffer2(payload) {
   return data(packBool(packByte(packUInt16(setType(make(), toInt9("NetModuleLoad")), 14, "moduleType"), payload.playerId, "playerId"), payload.insideUnbreakableWalls, "insideUnbreakableWalls"));
 }
-function toBuffer172(self) {
+function toBuffer171(self) {
   switch (self.TAG) {
     case "Liquid":
       return liquidToBuffer2(self._0);
@@ -26968,7 +26949,7 @@ function parseUnbreakableWallScan2(reader) {
     return e$1;
   }
 }
-function parse177(payload, fromServer) {
+function parse176(payload, fromServer) {
   let reader = new packetreader_default(payload);
   let e = readUInt16(reader, "moduleType");
   if (e.TAG !== "Ok") {
@@ -27075,7 +27056,7 @@ function parseFlags22(reader, flags23) {
     return notAmmo;
   }
 }
-function parse178(payload) {
+function parse177(payload) {
   let reader = new packetreader_default(payload);
   let e = readInt16(reader, "itemId");
   if (e.TAG !== "Ok") {
@@ -27211,7 +27192,7 @@ function flags12(self) {
 function flags22(self) {
   return fromFlags(isSome(self.width), isSome(self.height), isSome(self.scale), isSome(self.ammo), isSome(self.useAmmo), isSome(self.notAmmo), false, false);
 }
-function toBuffer173(self) {
+function toBuffer172(self) {
   let writer = packByte(packInt16(setType(make(), toInt("ItemDropModify")), self.itemId, "itemId"), toByte(flags12(self)), "flags1");
   let c = self.color;
   if (c !== void 0) {
@@ -27275,7 +27256,7 @@ function toBuffer173(self) {
 }
 
 // src/packetv1449/PacketV1449_ItemDropUpdate.js
-function parse179(payload) {
+function parse178(payload) {
   let reader = new packetreader_default(payload);
   let e = readInt16(reader, "itemDropId");
   if (e.TAG !== "Ok") {
@@ -27329,12 +27310,12 @@ function parse179(payload) {
     return e$8;
   }
 }
-function toBuffer174(self) {
+function toBuffer173(self) {
   return data(packInt16(packByte(packByte(packInt16(packSingle(packSingle(packSingle(packSingle(packInt16(setType(make(), toInt("ItemDropUpdate")), self.itemDropId, "itemDropId"), self.x, "x"), self.y, "y"), self.vx, "vx"), self.vy, "vy"), self.stack, "stack"), self.prefix, "prefix"), self.noDelay, "noDelay"), self.itemId, "itemId"));
 }
 
 // src/packetv1449/PacketV1449_ProjectileSync.js
-function parse180(payload) {
+function parse179(payload) {
   let reader = new packetreader_default(payload);
   let e = readInt16(reader, "projectileId");
   if (e.TAG !== "Ok") {
@@ -27576,12 +27557,12 @@ function packOptionalData(writer, self) {
   }
   return writer;
 }
-function toBuffer175(self) {
+function toBuffer174(self) {
   return data(packOptionalData(packInt16(packByte(packSingle(packSingle(packSingle(packSingle(packInt16(setType(make(), toInt("ProjectileSync")), self.projectileId, "projectileId"), self.x, "x"), self.y, "y"), self.vx, "vx"), self.vy, "vy"), self.owner, "owner"), self.projectileType, "projectileType"), self));
 }
 
 // src/packetv1449/PacketV1449_ItemOwnerRemove.js
-function parse181(payload) {
+function parse180(payload) {
   let reader = new packetreader_default(payload);
   let e = readInt16(reader, "itemDropId");
   if (e.TAG === "Ok") {
@@ -27595,12 +27576,12 @@ function parse181(payload) {
     return e;
   }
 }
-function toBuffer176(self) {
+function toBuffer175(self) {
   return data(packInt16(setType(make(), toInt("ItemOwnerRemove")), self.itemDropId, "itemDropId"));
 }
 
 // src/packetv1449/PacketV1449_PlayerAnimation.js
-function parse182(payload) {
+function parse181(payload) {
   let reader = new packetreader_default(payload);
   let e = readByte(reader, "playerId");
   if (e.TAG !== "Ok") {
@@ -27624,12 +27605,12 @@ function parse182(payload) {
     return e$2;
   }
 }
-function toBuffer177(self) {
+function toBuffer176(self) {
   return data(packInt16(packSingle(packByte(setType(make(), toInt("PlayerAnimation")), self.playerId, "playerId"), self.itemRotation, "itemRotation"), self.itemAnimation, "itemAnimation"));
 }
 
 // src/packetv1449/PacketV1449_ProjectileDestroy.js
-function parse183(payload) {
+function parse182(payload) {
   let reader = new packetreader_default(payload);
   let e = readInt16(reader, "projectileId");
   if (e.TAG !== "Ok") {
@@ -27648,7 +27629,7 @@ function parse183(payload) {
     return e$1;
   }
 }
-function toBuffer178(self) {
+function toBuffer177(self) {
   return data(packByte(packInt16(setType(make(), toInt("ProjectileDestroy")), self.projectileId, "projectileId"), self.owner, "owner"));
 }
 
@@ -27695,7 +27676,11 @@ function toInt14(self) {
       return 7;
   }
 }
-function parse184(payload) {
+var PlatformId2 = {
+  fromInt: fromInt15,
+  toInt: toInt14
+};
+function parse183(payload) {
   let reader = new packetreader_default(payload);
   let e = readByte(reader, "playerId");
   if (e.TAG !== "Ok") {
@@ -27725,16 +27710,16 @@ function parse184(payload) {
     };
   }
 }
-function toBuffer179(self) {
+function toBuffer178(self) {
   return data(packByte(packByte(setType(make(), toInt9("PlayerPlatformInfo")), self.playerId, "playerId"), toInt14(self.platformId), "platformId"));
 }
 
 // src/packetv1449/PacketV1449_ItemDropInstancedUpdate.js
-var parse185 = parse179;
-var toBuffer180 = toBuffer174;
+var parse184 = parse178;
+var toBuffer179 = toBuffer173;
 
 // src/packetv1449/PacketV1449_ItemDropProtectedUpdate.js
-function parse186(payload) {
+function parse185(payload) {
   let reader = new packetreader_default(payload);
   let e = readInt16(reader, "itemDropId");
   if (e.TAG !== "Ok") {
@@ -27793,7 +27778,7 @@ function parse186(payload) {
     return e$9;
   }
 }
-function toBuffer181(self) {
+function toBuffer180(self) {
   return data(packByte(packInt16(packByte(packByte(packInt16(packSingle(packSingle(packSingle(packSingle(packInt16(setType(make(), toInt("ItemDropProtectedUpdate")), self.itemDropId, "itemDropId"), self.x, "x"), self.y, "y"), self.vx, "vx"), self.vy, "vy"), self.stack, "stack"), self.prefix, "prefix"), self.noDelay, "noDelay"), self.itemId, "itemId"), self.timeLeftInWhichTheItemCannotBeTakenByEnemies, "timeLeftInWhichTheItemCannotBeTakenByEnemies"));
 }
 
@@ -27835,7 +27820,7 @@ function pack5(writer, self, context) {
     return packInt16(writer, -1, context + "_ownerIndex");
   }
 }
-function parse187(payload) {
+function parse186(payload) {
   let reader = new packetreader_default(payload);
   let e = readByte(reader, "playerId");
   if (e.TAG !== "Ok") {
@@ -27859,7 +27844,7 @@ function parse187(payload) {
     return e$2;
   }
 }
-function toBuffer182(self) {
+function toBuffer181(self) {
   return data(pack5(pack5(packByte(setType(make(), toInt("PiggyBankVoidLensUpdate")), self.playerId, "playerId"), self.piggyBankProj, "piggyBankProj"), self.voidLensChest, "voidLensChest"));
 }
 
@@ -27876,22 +27861,22 @@ function mapPacket2(result, packetName5, fn) {
     _0: addPacketContext2(packetName5, e)
   }));
 }
-function makeParsers2(packetName5, parse194, toPacket, toLazyPacket) {
-  let parseWrapped = (payload, _fromServer) => mapPacket2(parse194(payload), packetName5, toPacket);
+function makeParsers2(packetName5, parse195, toPacket, toLazyPacket) {
+  let parseWrapped = (payload, _fromServer) => mapPacket2(parse195(payload), packetName5, toPacket);
   let parseLazyWrapped = (payload, _fromServer) => ({
     TAG: "Ok",
-    _0: toLazyPacket(make4(() => mapError(parse194(payload), (e) => addPacketContext2(packetName5, e))))
+    _0: toLazyPacket(make4(() => mapError(parse195(payload), (e) => addPacketContext2(packetName5, e))))
   });
   return {
     parse: parseWrapped,
     parseLazy: parseLazyWrapped
   };
 }
-function makeParsersWithFromServer2(packetName5, parse194, toPacket, toLazyPacket) {
-  let parseWrapped = (payload, fromServer) => mapPacket2(parse194(payload, fromServer), packetName5, toPacket);
+function makeParsersWithFromServer2(packetName5, parse195, toPacket, toLazyPacket) {
+  let parseWrapped = (payload, fromServer) => mapPacket2(parse195(payload, fromServer), packetName5, toPacket);
   let parseLazyWrapped = (payload, fromServer) => ({
     TAG: "Ok",
-    _0: toLazyPacket(make4(() => mapError(parse194(payload, fromServer), (e) => addPacketContext2(packetName5, e))))
+    _0: toLazyPacket(make4(() => mapError(parse195(payload, fromServer), (e) => addPacketContext2(packetName5, e))))
   });
   return {
     parse: parseWrapped,
@@ -27999,7 +27984,7 @@ function getParsers2(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers2(packetName5, parse170, (a) => ({
+          _0: makeParsers2(packetName5, parse169, (a) => ({
             TAG: "WorldInfo",
             _0: a
           }), (a) => ({
@@ -28099,7 +28084,7 @@ function getParsers2(packetType, fromServer) {
     case "PlayerUpdate":
       return {
         TAG: "Ok",
-        _0: makeParsers2(packetName5, parse175, (a) => ({
+        _0: makeParsers2(packetName5, parse174, (a) => ({
           TAG: "PlayerUpdate",
           _0: a
         }), (a) => ({
@@ -28190,7 +28175,7 @@ function getParsers2(packetType, fromServer) {
     case "ItemDropUpdate":
       return {
         TAG: "Ok",
-        _0: makeParsers2(packetName5, parse179, (a) => ({
+        _0: makeParsers2(packetName5, parse178, (a) => ({
           TAG: "ItemDropUpdate",
           _0: a
         }), (a) => ({
@@ -28201,7 +28186,7 @@ function getParsers2(packetType, fromServer) {
     case "ItemOwner":
       return {
         TAG: "Ok",
-        _0: makeParsers2(packetName5, parse168, (a) => ({
+        _0: makeParsers2(packetName5, parse167, (a) => ({
           TAG: "ItemOwner",
           _0: a
         }), (a) => ({
@@ -28213,7 +28198,7 @@ function getParsers2(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers2(packetName5, parse169, (a) => ({
+          _0: makeParsers2(packetName5, parse168, (a) => ({
             TAG: "NpcUpdate",
             _0: a
           }), (a) => ({
@@ -28230,7 +28215,7 @@ function getParsers2(packetType, fromServer) {
     case "NpcItemStrike":
       return {
         TAG: "Ok",
-        _0: makeParsers2(packetName5, parse176, (a) => ({
+        _0: makeParsers2(packetName5, parse175, (a) => ({
           TAG: "NpcItemStrike",
           _0: a
         }), (a) => ({
@@ -28241,7 +28226,7 @@ function getParsers2(packetType, fromServer) {
     case "ProjectileSync":
       return {
         TAG: "Ok",
-        _0: makeParsers2(packetName5, parse180, (a) => ({
+        _0: makeParsers2(packetName5, parse179, (a) => ({
           TAG: "ProjectileSync",
           _0: a
         }), (a) => ({
@@ -28252,7 +28237,7 @@ function getParsers2(packetType, fromServer) {
     case "NpcStrike":
       return {
         TAG: "Ok",
-        _0: makeParsers2(packetName5, parse167, (a) => ({
+        _0: makeParsers2(packetName5, parse166, (a) => ({
           TAG: "NpcStrike",
           _0: a
         }), (a) => ({
@@ -28263,7 +28248,7 @@ function getParsers2(packetType, fromServer) {
     case "ProjectileDestroy":
       return {
         TAG: "Ok",
-        _0: makeParsers2(packetName5, parse183, (a) => ({
+        _0: makeParsers2(packetName5, parse182, (a) => ({
           TAG: "ProjectileDestroy",
           _0: a
         }), (a) => ({
@@ -28314,7 +28299,7 @@ function getParsers2(packetType, fromServer) {
     case "ActiveContainerSync":
       return {
         TAG: "Ok",
-        _0: makeParsers2(packetName5, parse149, (a) => ({
+        _0: makeParsers2(packetName5, parse148, (a) => ({
           TAG: "ActiveContainerSync",
           _0: a
         }), (a) => ({
@@ -28359,7 +28344,7 @@ function getParsers2(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers2(packetName5, parse140, (a) => ({
+          _0: makeParsers2(packetName5, parse139, (a) => ({
             TAG: "PasswordRequired",
             _0: a
           }), (a) => ({
@@ -28394,7 +28379,7 @@ function getParsers2(packetType, fromServer) {
     case "ItemOwnerRemove":
       return {
         TAG: "Ok",
-        _0: makeParsers2(packetName5, parse181, (a) => ({
+        _0: makeParsers2(packetName5, parse180, (a) => ({
           TAG: "ItemOwnerRemove",
           _0: a
         }), (a) => ({
@@ -28416,7 +28401,7 @@ function getParsers2(packetType, fromServer) {
     case "PlayerAnimation":
       return {
         TAG: "Ok",
-        _0: makeParsers2(packetName5, parse182, (a) => ({
+        _0: makeParsers2(packetName5, parse181, (a) => ({
           TAG: "PlayerAnimation",
           _0: a
         }), (a) => ({
@@ -28501,7 +28486,7 @@ function getParsers2(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers2(packetName5, parse137, (a) => ({
+          _0: makeParsers2(packetName5, parse136, (a) => ({
             TAG: "PlayerSpawnSelf",
             _0: a
           }), (a) => ({
@@ -28529,7 +28514,7 @@ function getParsers2(packetType, fromServer) {
     case "NpcSpecialEffect":
       return {
         TAG: "Ok",
-        _0: makeParsers2(packetName5, parse139, (a) => ({
+        _0: makeParsers2(packetName5, parse138, (a) => ({
           TAG: "NpcSpecialEffect",
           _0: a
         }), (a) => ({
@@ -28603,7 +28588,7 @@ function getParsers2(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers2(packetName5, parse132, (a) => ({
+          _0: makeParsers2(packetName5, parse131, (a) => ({
             TAG: "GoodEvilUpdate",
             _0: a
           }), (a) => ({
@@ -28671,7 +28656,7 @@ function getParsers2(packetType, fromServer) {
     case "PlayerDodge":
       return {
         TAG: "Ok",
-        _0: makeParsers2(packetName5, parse173, (a) => ({
+        _0: makeParsers2(packetName5, parse172, (a) => ({
           TAG: "PlayerDodge",
           _0: a
         }), (a) => ({
@@ -28715,7 +28700,7 @@ function getParsers2(packetType, fromServer) {
     case "PlayerHealOther":
       return {
         TAG: "Ok",
-        _0: makeParsers2(packetName5, parse136, (a) => ({
+        _0: makeParsers2(packetName5, parse135, (a) => ({
           TAG: "PlayerHealOther",
           _0: a
         }), (a) => ({
@@ -28772,7 +28757,7 @@ function getParsers2(packetType, fromServer) {
       } else {
         return {
           TAG: "Ok",
-          _0: makeParsers2(packetName5, parse166, (a) => ({
+          _0: makeParsers2(packetName5, parse165, (a) => ({
             TAG: "NpcCatch",
             _0: a
           }), (a) => ({
@@ -28867,7 +28852,7 @@ function getParsers2(packetType, fromServer) {
     case "AnglerQuestsCompletedAmount":
       return {
         TAG: "Ok",
-        _0: makeParsers2(packetName5, parse162, (a) => ({
+        _0: makeParsers2(packetName5, parse161, (a) => ({
           TAG: "AnglerQuestsCompletedAmount",
           _0: a
         }), (a) => ({
@@ -28944,7 +28929,7 @@ function getParsers2(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers2(packetName5, parse147, (a) => ({
+          _0: makeParsers2(packetName5, parse146, (a) => ({
             TAG: "CombatNumberCreate",
             _0: a
           }), (a) => ({
@@ -28961,7 +28946,7 @@ function getParsers2(packetType, fromServer) {
     case "NetModuleLoad":
       return {
         TAG: "Ok",
-        _0: makeParsersWithFromServer2(packetName5, parse177, (a) => ({
+        _0: makeParsersWithFromServer2(packetName5, parse176, (a) => ({
           TAG: "NetModuleLoad",
           _0: a
         }), (a) => ({
@@ -29049,7 +29034,7 @@ function getParsers2(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers2(packetName5, parse178, (a) => ({
+          _0: makeParsers2(packetName5, parse177, (a) => ({
             TAG: "ItemDropModify",
             _0: a
           }), (a) => ({
@@ -29072,7 +29057,7 @@ function getParsers2(packetType, fromServer) {
       } else {
         return {
           TAG: "Ok",
-          _0: makeParsers2(packetName5, parse133, (a) => ({
+          _0: makeParsers2(packetName5, parse132, (a) => ({
             TAG: "ItemFramePlace",
             _0: a
           }), (a) => ({
@@ -29084,7 +29069,7 @@ function getParsers2(packetType, fromServer) {
     case "ItemDropInstancedUpdate":
       return {
         TAG: "Ok",
-        _0: makeParsers2(packetName5, parse185, (a) => ({
+        _0: makeParsers2(packetName5, parse184, (a) => ({
           TAG: "ItemDropInstancedUpdate",
           _0: a
         }), (a) => ({
@@ -29096,7 +29081,7 @@ function getParsers2(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers2(packetName5, parse172, (a) => ({
+          _0: makeParsers2(packetName5, parse171, (a) => ({
             TAG: "EmoteBubble",
             _0: a
           }), (a) => ({
@@ -29164,7 +29149,7 @@ function getParsers2(packetType, fromServer) {
     case "PlayerTeleportPortal":
       return {
         TAG: "Ok",
-        _0: makeParsers2(packetName5, parse152, (a) => ({
+        _0: makeParsers2(packetName5, parse151, (a) => ({
           TAG: "PlayerTeleportPortal",
           _0: a
         }), (a) => ({
@@ -29176,7 +29161,7 @@ function getParsers2(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers2(packetName5, parse156, (a) => ({
+          _0: makeParsers2(packetName5, parse155, (a) => ({
             TAG: "NpcKilledNotification",
             _0: a
           }), (a) => ({
@@ -29194,7 +29179,7 @@ function getParsers2(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers2(packetName5, parse141, (a) => ({
+          _0: makeParsers2(packetName5, parse140, (a) => ({
             TAG: "EventNotification",
             _0: a
           }), (a) => ({
@@ -29211,7 +29196,7 @@ function getParsers2(packetType, fromServer) {
     case "MinionTargetUpdate":
       return {
         TAG: "Ok",
-        _0: makeParsers2(packetName5, parse148, (a) => ({
+        _0: makeParsers2(packetName5, parse147, (a) => ({
           TAG: "MinionTargetUpdate",
           _0: a
         }), (a) => ({
@@ -29234,7 +29219,7 @@ function getParsers2(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers2(packetName5, parse157, (a) => ({
+          _0: makeParsers2(packetName5, parse156, (a) => ({
             TAG: "ShieldStrengthsUpdate",
             _0: a
           }), (a) => ({
@@ -29263,7 +29248,7 @@ function getParsers2(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers2(packetName5, parse144, (a) => ({
+          _0: makeParsers2(packetName5, parse143, (a) => ({
             TAG: "MoonLordCountdown",
             _0: a
           }), (a) => ({
@@ -29376,7 +29361,7 @@ function getParsers2(packetType, fromServer) {
       } else {
         return {
           TAG: "Ok",
-          _0: makeParsers2(packetName5, parse143, (a) => ({
+          _0: makeParsers2(packetName5, parse142, (a) => ({
             TAG: "MassWireOperation",
             _0: a
           }), (a) => ({
@@ -29389,7 +29374,7 @@ function getParsers2(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers2(packetName5, parse151, (a) => ({
+          _0: makeParsers2(packetName5, parse150, (a) => ({
             TAG: "MassWireOperationPay",
             _0: a
           }), (a) => ({
@@ -29454,7 +29439,7 @@ function getParsers2(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers2(packetName5, parse158, (a) => ({
+          _0: makeParsers2(packetName5, parse157, (a) => ({
             TAG: "CrystalInvasionWipeAll",
             _0: a
           }), (a) => ({
@@ -29471,7 +29456,7 @@ function getParsers2(packetType, fromServer) {
     case "MinionAttackTargetUpdate":
       return {
         TAG: "Ok",
-        _0: makeParsers2(packetName5, parse161, (a) => ({
+        _0: makeParsers2(packetName5, parse160, (a) => ({
           TAG: "MinionAttackTargetUpdate",
           _0: a
         }), (a) => ({
@@ -29483,7 +29468,7 @@ function getParsers2(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers2(packetName5, parse163, (a) => ({
+          _0: makeParsers2(packetName5, parse162, (a) => ({
             TAG: "CrystalInvasionSendWaitTime",
             _0: a
           }), (a) => ({
@@ -29500,7 +29485,7 @@ function getParsers2(packetType, fromServer) {
     case "PlayerDamage":
       return {
         TAG: "Ok",
-        _0: makeParsers2(packetName5, parse174, (a) => ({
+        _0: makeParsers2(packetName5, parse173, (a) => ({
           TAG: "PlayerDamage",
           _0: a
         }), (a) => ({
@@ -29523,7 +29508,7 @@ function getParsers2(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers2(packetName5, parse138, (a) => ({
+          _0: makeParsers2(packetName5, parse137, (a) => ({
             TAG: "CombatTextCreate",
             _0: a
           }), (a) => ({
@@ -29621,7 +29606,7 @@ function getParsers2(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers2(packetName5, parse145, (a) => ({
+          _0: makeParsers2(packetName5, parse144, (a) => ({
             TAG: "RevengeMarkerSync",
             _0: a
           }), (a) => ({
@@ -29639,7 +29624,7 @@ function getParsers2(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers2(packetName5, parse150, (a) => ({
+          _0: makeParsers2(packetName5, parse149, (a) => ({
             TAG: "RevengeMarkerRemove",
             _0: a
           }), (a) => ({
@@ -29656,7 +29641,7 @@ function getParsers2(packetType, fromServer) {
     case "GolfBallLandInCup":
       return {
         TAG: "Ok",
-        _0: makeParsers2(packetName5, parse142, (a) => ({
+        _0: makeParsers2(packetName5, parse141, (a) => ({
           TAG: "GolfBallLandInCup",
           _0: a
         }), (a) => ({
@@ -29722,7 +29707,7 @@ function getParsers2(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers2(packetName5, parse135, (a) => ({
+          _0: makeParsers2(packetName5, parse134, (a) => ({
             TAG: "LegacySoundPlay",
             _0: a
           }), (a) => ({
@@ -29745,7 +29730,7 @@ function getParsers2(packetType, fromServer) {
       } else {
         return {
           TAG: "Ok",
-          _0: makeParsers2(packetName5, parse155, (a) => ({
+          _0: makeParsers2(packetName5, parse154, (a) => ({
             TAG: "FoodPlatterTryPlacing",
             _0: a
           }), (a) => ({
@@ -29786,7 +29771,7 @@ function getParsers2(packetType, fromServer) {
     case "CavernMonsterTypeSync":
       return {
         TAG: "Ok",
-        _0: makeParsers2(packetName5, parse153, (a) => ({
+        _0: makeParsers2(packetName5, parse152, (a) => ({
           TAG: "CavernMonsterTypeSync",
           _0: a
         }), (a) => ({
@@ -29821,7 +29806,7 @@ function getParsers2(packetType, fromServer) {
       } else {
         return {
           TAG: "Ok",
-          _0: makeParsers2(packetName5, parse154, (a) => ({
+          _0: makeParsers2(packetName5, parse153, (a) => ({
             TAG: "ClientSyncedInventory",
             _0: a
           }), (a) => ({
@@ -29855,7 +29840,7 @@ function getParsers2(packetType, fromServer) {
     case "LucyAxeMessage":
       return {
         TAG: "Ok",
-        _0: makeParsers2(packetName5, parse134, (a) => ({
+        _0: makeParsers2(packetName5, parse133, (a) => ({
           TAG: "LucyAxeMessage",
           _0: a
         }), (a) => ({
@@ -29866,7 +29851,7 @@ function getParsers2(packetType, fromServer) {
     case "PiggyBankVoidLensUpdate":
       return {
         TAG: "Ok",
-        _0: makeParsers2(packetName5, parse187, (a) => ({
+        _0: makeParsers2(packetName5, parse186, (a) => ({
           TAG: "PiggyBankVoidLensUpdate",
           _0: a
         }), (a) => ({
@@ -29877,7 +29862,7 @@ function getParsers2(packetType, fromServer) {
     case "DungeonDefendersEventAttemptSkipWait":
       return {
         TAG: "Ok",
-        _0: makeParsers2(packetName5, parse164, (a) => ({
+        _0: makeParsers2(packetName5, parse163, (a) => ({
           TAG: "DungeonDefendersEventAttemptSkipWait",
           _0: a
         }), (a) => ({
@@ -29932,7 +29917,7 @@ function getParsers2(packetType, fromServer) {
     case "ItemDropProtectedUpdate":
       return {
         TAG: "Ok",
-        _0: makeParsers2(packetName5, parse186, (a) => ({
+        _0: makeParsers2(packetName5, parse185, (a) => ({
           TAG: "ItemDropProtectedUpdate",
           _0: a
         }), (a) => ({
@@ -30087,7 +30072,7 @@ function getParsers2(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers2(packetName5, parse171, (a) => ({
+          _0: makeParsers2(packetName5, parse170, (a) => ({
             TAG: "ServerInfo",
             _0: a
           }), (a) => ({
@@ -30110,7 +30095,7 @@ function getParsers2(packetType, fromServer) {
       } else {
         return {
           TAG: "Ok",
-          _0: makeParsers2(packetName5, parse184, (a) => ({
+          _0: makeParsers2(packetName5, parse183, (a) => ({
             TAG: "PlayerPlatformInfo",
             _0: a
           }), (a) => ({
@@ -30121,7 +30106,7 @@ function getParsers2(packetType, fromServer) {
       }
   }
 }
-function parse188(buffer, fromServer, ignoreOpt) {
+function parse187(buffer, fromServer, ignoreOpt) {
   let ignore = ignoreOpt !== void 0 ? ignoreOpt : [];
   let match = buffer.length;
   if (!(match > 2 || match < 0)) {
@@ -30228,7 +30213,7 @@ function parseLazy2(buffer, fromServer) {
 // src/ParserV1457.js
 var ParserV1457_exports = {};
 __export(ParserV1457_exports, {
-  parse: () => parse191,
+  parse: () => parse192,
   parseLazy: () => parseLazy3
 });
 
@@ -30237,8 +30222,8 @@ var PacketV1457_WorldInfo_exports = {};
 __export(PacketV1457_WorldInfo_exports, {
   Decode: () => Decode37,
   Encode: () => Encode37,
-  parse: () => parse189,
-  toBuffer: () => toBuffer183
+  parse: () => parse188,
+  toBuffer: () => toBuffer182
 });
 function readEventInfo3(reader) {
   let e = readByte(reader, "eventInfo1");
@@ -30457,7 +30442,7 @@ function readEventInfo3(reader) {
     }
   };
 }
-function parse189(payload) {
+function parse188(payload) {
   let reader = new packetreader_default(payload);
   let e = readInt32(reader, "time");
   if (e.TAG !== "Ok") {
@@ -30912,7 +30897,7 @@ var Decode37 = {
   readSingle,
   readSByte,
   readEventInfo: readEventInfo3,
-  parse: parse189
+  parse: parse188
 };
 function packEventInfo3(writer, eventInfo) {
   let eventInfo1 = fromFlags(eventInfo.shadowOrbSmashed, eventInfo.killedBoss1, eventInfo.killedBoss2, eventInfo.killedBoss3, eventInfo.hardMode, eventInfo.killedClown, eventInfo.serverSidedCharacters, eventInfo.killedPlantBoss);
@@ -30935,7 +30920,7 @@ function packExtraSpawnPoints3(writer, extraSpawnPoints) {
   });
   return writer$1;
 }
-function toBuffer183(self) {
+function toBuffer182(self) {
   return data(packExtraSpawnPoints3(packSingle(packUInt64(packSByte(packInt16(packInt16(packInt16(packInt16(packInt16(packInt16(packInt16(packByte(packByte(packByte(packEventInfo3(packSingle(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packInt32(packInt32(packInt32(packByte(packByte(packByte(packByte(packInt32(packInt32(packInt32(packByte(packSingle(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packUInt64(packBytes(packByte(packString(packInt32(packInt16(packInt16(packInt16(packInt16(packInt16(packInt16(packByte(packByte(packInt32(setType(make(), toInt5("WorldInfo")), self.time, "time"), self.dayAndMoonInfo, "dayAndMoonInfo"), self.moonPhase, "moonPhase"), self.maxTilesX, "maxTilesX"), self.maxTilesY, "maxTilesY"), self.spawnX, "spawnX"), self.spawnY, "spawnY"), self.worldSurface, "worldSurface"), self.rockLayer, "rockLayer"), self.worldId, "worldId"), self.worldName, "worldName"), self.gameMode, "gameMode"), asArray(self.worldUniqueId), "worldUniqueId"), self.worldGeneratorVersion, "worldGeneratorVersion"), self.moonType, "moonType"), self.treeBackground, "treeBackground"), self.treeBackground2, "treeBackground2"), self.treeBackground3, "treeBackground3"), self.treeBackground4, "treeBackground4"), self.corruptionBackground, "corruptionBackground"), self.jungleBackground, "jungleBackground"), self.snowBackground, "snowBackground"), self.hallowBackground, "hallowBackground"), self.crimsonBackground, "crimsonBackground"), self.desertBackground, "desertBackground"), self.oceanBackground, "oceanBackground"), self.mushroomBackground, "mushroomBackground"), self.underworldBackground, "underworldBackground"), self.iceBackStyle, "iceBackStyle"), self.jungleBackStyle, "jungleBackStyle"), self.hellBackStyle, "hellBackStyle"), self.windSpeedSet, "windSpeedSet"), self.cloudNumber, "cloudNumber"), self.tree1, "tree1"), self.tree2, "tree2"), self.tree3, "tree3"), self.treeStyle1, "treeStyle1"), self.treeStyle2, "treeStyle2"), self.treeStyle3, "treeStyle3"), self.treeStyle4, "treeStyle4"), self.caveBack1, "caveBack1"), self.caveBack2, "caveBack2"), self.caveBack3, "caveBack3"), self.caveBackStyle1, "caveBackStyle1"), self.caveBackStyle2, "caveBackStyle2"), self.caveBackStyle3, "caveBackStyle3"), self.caveBackStyle4, "caveBackStyle4"), self.forest1TreeTopStyle, "forest1TreeTopStyle"), self.forest2TreeTopStyle, "forest2TreeTopStyle"), self.forest3TreeTopStyle, "forest3TreeTopStyle"), self.forest4TreeTopStyle, "forest4TreeTopStyle"), self.corruptionTreeTopStyle, "corruptionTreeTopStyle"), self.jungleTreeTopStyle, "jungleTreeTopStyle"), self.snowTreeTopStyle, "snowTreeTopStyle"), self.hallowTreeTopStyle, "hallowTreeTopStyle"), self.crimsonTreeTopStyle, "crimsonTreeTopStyle"), self.desertTreeTopStyle, "desertTreeTopStyle"), self.oceanTreeTopStyle, "oceanTreeTopStyle"), self.glowingMushroomTreeTopStyle, "glowingMushroomTreeTopStyle"), self.underworldTreeTopStyle, "underworldTreeTopStyle"), self.rain, "rain"), self.eventInfo), toByte(fromFlags(self.lowTiles, self.forceHalloweenForever, self.forceChristmasForever, self.moreLightningSeed, self.noLightningSeed, false, false, false)), "worldFlags"), self.sundialCooldown, "sundialCooldown"), self.moondialCooldown, "moondialCooldown"), self.copperOreTier, "copperOreTier"), self.ironOreTier, "ironOreTier"), self.silverOreTier, "silverOreTier"), self.goldOreTier, "goldOreTier"), self.cobaltOreTier, "cobaltOreTier"), self.mythrilOreTier, "mythrilOreTier"), self.adamantiteOreTier, "adamantiteOreTier"), self.invasionType, "invasionType"), self.lobbyId, "lobbyId"), self.sandstormSeverity, "sandstormSeverity"), self.extraSpawnPoints));
 }
 var Encode37 = {
@@ -30943,18 +30928,303 @@ var Encode37 = {
   packByte,
   packEventInfo: packEventInfo3,
   packExtraSpawnPoints: packExtraSpawnPoints3,
-  toBuffer: toBuffer183
+  toBuffer: toBuffer182
 };
 
 // src/packetv1457/PacketV1457_ServerInfo.js
-function parse190(_payload) {
+function parse189(_payload) {
   return {
     TAG: "Ok",
     _0: void 0
   };
 }
-function toBuffer184(_self) {
+function toBuffer183(_self) {
   return data(setType(make(), toInt5("ServerInfo")));
+}
+
+// src/packetv1457/PacketV1457_ProjectileSync.js
+function parse190(payload) {
+  let reader = new packetreader_default(payload);
+  let e = readInt32(reader, "projectileKey");
+  if (e.TAG !== "Ok") {
+    return e;
+  }
+  let e$1 = readSingle(reader, "positionX");
+  if (e$1.TAG !== "Ok") {
+    return e$1;
+  }
+  let e$2 = readSingle(reader, "positionY");
+  if (e$2.TAG !== "Ok") {
+    return e$2;
+  }
+  let e$3 = readSingle(reader, "velocityX");
+  if (e$3.TAG !== "Ok") {
+    return e$3;
+  }
+  let e$4 = readSingle(reader, "velocityY");
+  if (e$4.TAG !== "Ok") {
+    return e$4;
+  }
+  let e$5 = readInt16(reader, "projectileType");
+  if (e$5.TAG !== "Ok") {
+    return e$5;
+  }
+  let e$6 = readByte(reader, "flags");
+  if (e$6.TAG !== "Ok") {
+    return e$6;
+  }
+  let flags = fromByte(e$6._0);
+  let e$7;
+  if (flag3(flags)) {
+    let e$8 = readByte(reader, "flags2");
+    e$7 = e$8.TAG === "Ok" ? {
+      TAG: "Ok",
+      _0: fromByte(e$8._0)
+    } : e$8;
+  } else {
+    e$7 = {
+      TAG: "Ok",
+      _0: fromByte(0)
+    };
+  }
+  if (e$7.TAG !== "Ok") {
+    return e$7;
+  }
+  let e$9;
+  if (flag1(flags)) {
+    let e$10 = readSingle(reader, "ai0");
+    e$9 = e$10.TAG === "Ok" ? {
+      TAG: "Ok",
+      _0: e$10._0
+    } : e$10;
+  } else {
+    e$9 = {
+      TAG: "Ok",
+      _0: void 0
+    };
+  }
+  if (e$9.TAG !== "Ok") {
+    return e$9;
+  }
+  let e$11;
+  if (flag2(flags)) {
+    let e$12 = readSingle(reader, "ai1");
+    e$11 = e$12.TAG === "Ok" ? {
+      TAG: "Ok",
+      _0: e$12._0
+    } : e$12;
+  } else {
+    e$11 = {
+      TAG: "Ok",
+      _0: void 0
+    };
+  }
+  if (e$11.TAG !== "Ok") {
+    return e$11;
+  }
+  let e$13;
+  if (flag4(flags)) {
+    let e$14 = readUInt16(reader, "bannerIdToRespondTo");
+    e$13 = e$14.TAG === "Ok" ? {
+      TAG: "Ok",
+      _0: e$14._0
+    } : e$14;
+  } else {
+    e$13 = {
+      TAG: "Ok",
+      _0: void 0
+    };
+  }
+  if (e$13.TAG !== "Ok") {
+    return e$13;
+  }
+  let e$15;
+  if (flag5(flags)) {
+    let e$16 = readInt16(reader, "damage");
+    e$15 = e$16.TAG === "Ok" ? {
+      TAG: "Ok",
+      _0: e$16._0
+    } : e$16;
+  } else {
+    e$15 = {
+      TAG: "Ok",
+      _0: void 0
+    };
+  }
+  if (e$15.TAG !== "Ok") {
+    return e$15;
+  }
+  let e$17;
+  if (flag6(flags)) {
+    let e$18 = readSingle(reader, "knockback");
+    e$17 = e$18.TAG === "Ok" ? {
+      TAG: "Ok",
+      _0: e$18._0
+    } : e$18;
+  } else {
+    e$17 = {
+      TAG: "Ok",
+      _0: void 0
+    };
+  }
+  if (e$17.TAG !== "Ok") {
+    return e$17;
+  }
+  let e$19;
+  if (flag7(flags)) {
+    let e$20 = readInt16(reader, "originalDamage");
+    e$19 = e$20.TAG === "Ok" ? {
+      TAG: "Ok",
+      _0: e$20._0
+    } : e$20;
+  } else {
+    e$19 = {
+      TAG: "Ok",
+      _0: void 0
+    };
+  }
+  if (e$19.TAG !== "Ok") {
+    return e$19;
+  }
+  let e$21;
+  if (flag1(e$7._0)) {
+    let e$22 = readSingle(reader, "ai2");
+    e$21 = e$22.TAG === "Ok" ? {
+      TAG: "Ok",
+      _0: e$22._0
+    } : e$22;
+  } else {
+    e$21 = {
+      TAG: "Ok",
+      _0: void 0
+    };
+  }
+  if (e$21.TAG === "Ok") {
+    return {
+      TAG: "Ok",
+      _0: {
+        projectileKey: fromInt11(e._0),
+        position: {
+          x: e$1._0,
+          y: e$2._0
+        },
+        velocity: {
+          x: e$3._0,
+          y: e$4._0
+        },
+        projectileType: e$5._0,
+        ai: [
+          e$9._0,
+          e$11._0,
+          e$21._0
+        ],
+        bannerIdToRespondTo: e$13._0,
+        damage: e$15._0,
+        knockback: e$17._0,
+        originalDamage: e$19._0
+      }
+    };
+  } else {
+    return e$21;
+  }
+}
+function toBuffer184(self) {
+  let match = self.ai;
+  let ai2 = match[2];
+  let ai1 = match[1];
+  let ai0 = match[0];
+  let flags23 = fromFlags(isSome(ai2), false, false, false, false, false, false, false);
+  let flags = fromFlags(isSome(ai0), isSome(ai1), toByte(flags23) !== 0, isSome(self.bannerIdToRespondTo), isSome(self.damage), isSome(self.knockback), isSome(self.originalDamage), false);
+  let writer = packByte(packInt16(packSingle(packSingle(packSingle(packSingle(packInt32(setType(make(), toInt5("ProjectileSync")), toInt11(self.projectileKey), "projectileKey"), self.position.x, "positionX"), self.position.y, "positionY"), self.velocity.x, "velocityX"), self.velocity.y, "velocityY"), self.projectileType, "projectileType"), toByte(flags), "flags");
+  let writer$1 = flag3(flags) ? packByte(writer, toByte(flags23), "flags2") : writer;
+  let writer$2 = ai0 !== void 0 ? packSingle(writer$1, ai0, "ai0") : writer$1;
+  let writer$3 = ai1 !== void 0 ? packSingle(writer$2, ai1, "ai1") : writer$2;
+  let value = self.bannerIdToRespondTo;
+  let writer$4 = value !== void 0 ? packUInt16(writer$3, value, "bannerIdToRespondTo") : writer$3;
+  let value$1 = self.damage;
+  let writer$5 = value$1 !== void 0 ? packInt16(writer$4, value$1, "damage") : writer$4;
+  let value$2 = self.knockback;
+  let writer$6 = value$2 !== void 0 ? packSingle(writer$5, value$2, "knockback") : writer$5;
+  let value$3 = self.originalDamage;
+  let writer$7 = value$3 !== void 0 ? packInt16(writer$6, value$3, "originalDamage") : writer$6;
+  return data(ai2 !== void 0 ? packSingle(writer$7, ai2, "ai2") : writer$7);
+}
+
+// src/packetv1457/PacketV1457_PlayerPlatformInfo.js
+function fromInt16(n) {
+  switch (n) {
+    case 0:
+      return "None";
+    case 1:
+      return "Stadia";
+    case 2:
+      return "XBO";
+    case 3:
+      return "PSN";
+    case 4:
+      return "Editor";
+    case 5:
+      return "Nintendo";
+    case 6:
+      return "Steam";
+    case 7:
+      return "GameCenter";
+    default:
+      return;
+  }
+}
+function toInt15(self) {
+  switch (self) {
+    case "None":
+      return 0;
+    case "Stadia":
+      return 1;
+    case "XBO":
+      return 2;
+    case "PSN":
+      return 3;
+    case "Editor":
+      return 4;
+    case "Nintendo":
+      return 5;
+    case "Steam":
+      return 6;
+    case "GameCenter":
+      return 7;
+  }
+}
+function parse191(payload) {
+  let reader = new packetreader_default(payload);
+  let e = readByte(reader, "playerId");
+  if (e.TAG !== "Ok") {
+    return e;
+  }
+  let e$1 = readByte(reader, "platformId");
+  if (e$1.TAG !== "Ok") {
+    return e$1;
+  }
+  let platformId = e$1._0;
+  let platformId$1 = fromInt16(platformId);
+  if (platformId$1 !== void 0) {
+    return {
+      TAG: "Ok",
+      _0: {
+        playerId: e._0,
+        platformId: platformId$1
+      }
+    };
+  } else {
+    return {
+      TAG: "Error",
+      _0: {
+        context: "PacketV1457_PlayerPlatformInfo.parse",
+        error: new Error("Unknown platformId " + platformId.toString())
+      }
+    };
+  }
+}
+function toBuffer185(self) {
+  return data(packByte(packByte(setType(make(), toInt5("PlayerPlatformInfo")), self.playerId, "playerId"), toInt15(self.platformId), "platformId"));
 }
 
 // src/ParserV1457.js
@@ -30970,22 +31240,22 @@ function mapPacket3(result, packetName5, fn) {
     _0: addPacketContext3(packetName5, e)
   }));
 }
-function makeParsers3(packetName5, parse194, toPacket, toLazyPacket) {
-  let parseWrapped = (payload, _fromServer) => mapPacket3(parse194(payload), packetName5, toPacket);
+function makeParsers3(packetName5, parse195, toPacket, toLazyPacket) {
+  let parseWrapped = (payload, _fromServer) => mapPacket3(parse195(payload), packetName5, toPacket);
   let parseLazyWrapped = (payload, _fromServer) => ({
     TAG: "Ok",
-    _0: toLazyPacket(make4(() => mapError(parse194(payload), (e) => addPacketContext3(packetName5, e))))
+    _0: toLazyPacket(make4(() => mapError(parse195(payload), (e) => addPacketContext3(packetName5, e))))
   });
   return {
     parse: parseWrapped,
     parseLazy: parseLazyWrapped
   };
 }
-function makeParsersWithFromServer3(packetName5, parse194, toPacket, toLazyPacket) {
-  let parseWrapped = (payload, fromServer) => mapPacket3(parse194(payload, fromServer), packetName5, toPacket);
+function makeParsersWithFromServer3(packetName5, parse195, toPacket, toLazyPacket) {
+  let parseWrapped = (payload, fromServer) => mapPacket3(parse195(payload, fromServer), packetName5, toPacket);
   let parseLazyWrapped = (payload, fromServer) => ({
     TAG: "Ok",
-    _0: toLazyPacket(make4(() => mapError(parse194(payload, fromServer), (e) => addPacketContext3(packetName5, e))))
+    _0: toLazyPacket(make4(() => mapError(parse195(payload, fromServer), (e) => addPacketContext3(packetName5, e))))
   });
   return {
     parse: parseWrapped,
@@ -31093,7 +31363,7 @@ function getParsers3(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers3(packetName5, parse189, (a) => ({
+          _0: makeParsers3(packetName5, parse188, (a) => ({
             TAG: "WorldInfo",
             _0: a
           }), (a) => ({
@@ -31324,7 +31594,7 @@ function getParsers3(packetType, fromServer) {
     case "ProjectileSync":
       return {
         TAG: "Ok",
-        _0: makeParsers3(packetName5, parse102, (a) => ({
+        _0: makeParsers3(packetName5, parse190, (a) => ({
           TAG: "ProjectileSync",
           _0: a
         }), (a) => ({
@@ -31346,7 +31616,7 @@ function getParsers3(packetType, fromServer) {
     case "ProjectileDestroy":
       return {
         TAG: "Ok",
-        _0: makeParsers3(packetName5, parse146, (a) => ({
+        _0: makeParsers3(packetName5, parse145, (a) => ({
           TAG: "ProjectileDestroy",
           _0: a
         }), (a) => ({
@@ -31397,7 +31667,7 @@ function getParsers3(packetType, fromServer) {
     case "ActiveContainerSync":
       return {
         TAG: "Ok",
-        _0: makeParsers3(packetName5, parse149, (a) => ({
+        _0: makeParsers3(packetName5, parse148, (a) => ({
           TAG: "ActiveContainerSync",
           _0: a
         }), (a) => ({
@@ -31442,7 +31712,7 @@ function getParsers3(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers3(packetName5, parse140, (a) => ({
+          _0: makeParsers3(packetName5, parse139, (a) => ({
             TAG: "PasswordRequired",
             _0: a
           }), (a) => ({
@@ -31499,7 +31769,7 @@ function getParsers3(packetType, fromServer) {
     case "PlayerAnimation":
       return {
         TAG: "Ok",
-        _0: makeParsers3(packetName5, parse182, (a) => ({
+        _0: makeParsers3(packetName5, parse181, (a) => ({
           TAG: "PlayerAnimation",
           _0: a
         }), (a) => ({
@@ -31584,7 +31854,7 @@ function getParsers3(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers3(packetName5, parse137, (a) => ({
+          _0: makeParsers3(packetName5, parse136, (a) => ({
             TAG: "PlayerSpawnSelf",
             _0: a
           }), (a) => ({
@@ -31612,7 +31882,7 @@ function getParsers3(packetType, fromServer) {
     case "NpcSpecialEffect":
       return {
         TAG: "Ok",
-        _0: makeParsers3(packetName5, parse139, (a) => ({
+        _0: makeParsers3(packetName5, parse138, (a) => ({
           TAG: "NpcSpecialEffect",
           _0: a
         }), (a) => ({
@@ -31686,7 +31956,7 @@ function getParsers3(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers3(packetName5, parse132, (a) => ({
+          _0: makeParsers3(packetName5, parse131, (a) => ({
             TAG: "GoodEvilUpdate",
             _0: a
           }), (a) => ({
@@ -31798,7 +32068,7 @@ function getParsers3(packetType, fromServer) {
     case "PlayerHealOther":
       return {
         TAG: "Ok",
-        _0: makeParsers3(packetName5, parse136, (a) => ({
+        _0: makeParsers3(packetName5, parse135, (a) => ({
           TAG: "PlayerHealOther",
           _0: a
         }), (a) => ({
@@ -31950,7 +32220,7 @@ function getParsers3(packetType, fromServer) {
     case "AnglerQuestsCompletedAmount":
       return {
         TAG: "Ok",
-        _0: makeParsers3(packetName5, parse162, (a) => ({
+        _0: makeParsers3(packetName5, parse161, (a) => ({
           TAG: "AnglerQuestsCompletedAmount",
           _0: a
         }), (a) => ({
@@ -32027,7 +32297,7 @@ function getParsers3(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers3(packetName5, parse147, (a) => ({
+          _0: makeParsers3(packetName5, parse146, (a) => ({
             TAG: "CombatNumberCreate",
             _0: a
           }), (a) => ({
@@ -32132,7 +32402,7 @@ function getParsers3(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers3(packetName5, parse178, (a) => ({
+          _0: makeParsers3(packetName5, parse177, (a) => ({
             TAG: "ItemDropModify",
             _0: a
           }), (a) => ({
@@ -32155,7 +32425,7 @@ function getParsers3(packetType, fromServer) {
       } else {
         return {
           TAG: "Ok",
-          _0: makeParsers3(packetName5, parse133, (a) => ({
+          _0: makeParsers3(packetName5, parse132, (a) => ({
             TAG: "ItemFramePlace",
             _0: a
           }), (a) => ({
@@ -32167,7 +32437,7 @@ function getParsers3(packetType, fromServer) {
     case "ItemDropInstancedUpdate":
       return {
         TAG: "Ok",
-        _0: makeParsers3(packetName5, parse159, (a) => ({
+        _0: makeParsers3(packetName5, parse158, (a) => ({
           TAG: "ItemDropInstancedUpdate",
           _0: a
         }), (a) => ({
@@ -32179,7 +32449,7 @@ function getParsers3(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers3(packetName5, parse172, (a) => ({
+          _0: makeParsers3(packetName5, parse171, (a) => ({
             TAG: "EmoteBubble",
             _0: a
           }), (a) => ({
@@ -32247,7 +32517,7 @@ function getParsers3(packetType, fromServer) {
     case "PlayerTeleportPortal":
       return {
         TAG: "Ok",
-        _0: makeParsers3(packetName5, parse152, (a) => ({
+        _0: makeParsers3(packetName5, parse151, (a) => ({
           TAG: "PlayerTeleportPortal",
           _0: a
         }), (a) => ({
@@ -32259,7 +32529,7 @@ function getParsers3(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers3(packetName5, parse156, (a) => ({
+          _0: makeParsers3(packetName5, parse155, (a) => ({
             TAG: "NpcKilledNotification",
             _0: a
           }), (a) => ({
@@ -32277,7 +32547,7 @@ function getParsers3(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers3(packetName5, parse141, (a) => ({
+          _0: makeParsers3(packetName5, parse140, (a) => ({
             TAG: "EventNotification",
             _0: a
           }), (a) => ({
@@ -32294,7 +32564,7 @@ function getParsers3(packetType, fromServer) {
     case "MinionTargetUpdate":
       return {
         TAG: "Ok",
-        _0: makeParsers3(packetName5, parse148, (a) => ({
+        _0: makeParsers3(packetName5, parse147, (a) => ({
           TAG: "MinionTargetUpdate",
           _0: a
         }), (a) => ({
@@ -32317,7 +32587,7 @@ function getParsers3(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers3(packetName5, parse157, (a) => ({
+          _0: makeParsers3(packetName5, parse156, (a) => ({
             TAG: "ShieldStrengthsUpdate",
             _0: a
           }), (a) => ({
@@ -32346,7 +32616,7 @@ function getParsers3(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers3(packetName5, parse144, (a) => ({
+          _0: makeParsers3(packetName5, parse143, (a) => ({
             TAG: "MoonLordCountdown",
             _0: a
           }), (a) => ({
@@ -32459,7 +32729,7 @@ function getParsers3(packetType, fromServer) {
       } else {
         return {
           TAG: "Ok",
-          _0: makeParsers3(packetName5, parse143, (a) => ({
+          _0: makeParsers3(packetName5, parse142, (a) => ({
             TAG: "MassWireOperation",
             _0: a
           }), (a) => ({
@@ -32472,7 +32742,7 @@ function getParsers3(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers3(packetName5, parse151, (a) => ({
+          _0: makeParsers3(packetName5, parse150, (a) => ({
             TAG: "MassWireOperationPay",
             _0: a
           }), (a) => ({
@@ -32537,7 +32807,7 @@ function getParsers3(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers3(packetName5, parse158, (a) => ({
+          _0: makeParsers3(packetName5, parse157, (a) => ({
             TAG: "CrystalInvasionWipeAll",
             _0: a
           }), (a) => ({
@@ -32554,7 +32824,7 @@ function getParsers3(packetType, fromServer) {
     case "MinionAttackTargetUpdate":
       return {
         TAG: "Ok",
-        _0: makeParsers3(packetName5, parse161, (a) => ({
+        _0: makeParsers3(packetName5, parse160, (a) => ({
           TAG: "MinionAttackTargetUpdate",
           _0: a
         }), (a) => ({
@@ -32566,7 +32836,7 @@ function getParsers3(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers3(packetName5, parse163, (a) => ({
+          _0: makeParsers3(packetName5, parse162, (a) => ({
             TAG: "CrystalInvasionSendWaitTime",
             _0: a
           }), (a) => ({
@@ -32583,7 +32853,7 @@ function getParsers3(packetType, fromServer) {
     case "PlayerDamage":
       return {
         TAG: "Ok",
-        _0: makeParsers3(packetName5, parse174, (a) => ({
+        _0: makeParsers3(packetName5, parse173, (a) => ({
           TAG: "PlayerDamage",
           _0: a
         }), (a) => ({
@@ -32606,7 +32876,7 @@ function getParsers3(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers3(packetName5, parse138, (a) => ({
+          _0: makeParsers3(packetName5, parse137, (a) => ({
             TAG: "CombatTextCreate",
             _0: a
           }), (a) => ({
@@ -32704,7 +32974,7 @@ function getParsers3(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers3(packetName5, parse145, (a) => ({
+          _0: makeParsers3(packetName5, parse144, (a) => ({
             TAG: "RevengeMarkerSync",
             _0: a
           }), (a) => ({
@@ -32722,7 +32992,7 @@ function getParsers3(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers3(packetName5, parse150, (a) => ({
+          _0: makeParsers3(packetName5, parse149, (a) => ({
             TAG: "RevengeMarkerRemove",
             _0: a
           }), (a) => ({
@@ -32739,7 +33009,7 @@ function getParsers3(packetType, fromServer) {
     case "GolfBallLandInCup":
       return {
         TAG: "Ok",
-        _0: makeParsers3(packetName5, parse142, (a) => ({
+        _0: makeParsers3(packetName5, parse141, (a) => ({
           TAG: "GolfBallLandInCup",
           _0: a
         }), (a) => ({
@@ -32805,7 +33075,7 @@ function getParsers3(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers3(packetName5, parse135, (a) => ({
+          _0: makeParsers3(packetName5, parse134, (a) => ({
             TAG: "LegacySoundPlay",
             _0: a
           }), (a) => ({
@@ -32828,7 +33098,7 @@ function getParsers3(packetType, fromServer) {
       } else {
         return {
           TAG: "Ok",
-          _0: makeParsers3(packetName5, parse155, (a) => ({
+          _0: makeParsers3(packetName5, parse154, (a) => ({
             TAG: "FoodPlatterTryPlacing",
             _0: a
           }), (a) => ({
@@ -32869,7 +33139,7 @@ function getParsers3(packetType, fromServer) {
     case "CavernMonsterTypeSync":
       return {
         TAG: "Ok",
-        _0: makeParsers3(packetName5, parse153, (a) => ({
+        _0: makeParsers3(packetName5, parse152, (a) => ({
           TAG: "CavernMonsterTypeSync",
           _0: a
         }), (a) => ({
@@ -32904,7 +33174,7 @@ function getParsers3(packetType, fromServer) {
       } else {
         return {
           TAG: "Ok",
-          _0: makeParsers3(packetName5, parse154, (a) => ({
+          _0: makeParsers3(packetName5, parse153, (a) => ({
             TAG: "ClientSyncedInventory",
             _0: a
           }), (a) => ({
@@ -32938,7 +33208,7 @@ function getParsers3(packetType, fromServer) {
     case "LucyAxeMessage":
       return {
         TAG: "Ok",
-        _0: makeParsers3(packetName5, parse134, (a) => ({
+        _0: makeParsers3(packetName5, parse133, (a) => ({
           TAG: "LucyAxeMessage",
           _0: a
         }), (a) => ({
@@ -32949,7 +33219,7 @@ function getParsers3(packetType, fromServer) {
     case "PiggyBankVoidLensUpdate":
       return {
         TAG: "Ok",
-        _0: makeParsers3(packetName5, parse160, (a) => ({
+        _0: makeParsers3(packetName5, parse159, (a) => ({
           TAG: "PiggyBankVoidLensUpdate",
           _0: a
         }), (a) => ({
@@ -32960,7 +33230,7 @@ function getParsers3(packetType, fromServer) {
     case "DungeonDefendersEventAttemptSkipWait":
       return {
         TAG: "Ok",
-        _0: makeParsers3(packetName5, parse164, (a) => ({
+        _0: makeParsers3(packetName5, parse163, (a) => ({
           TAG: "DungeonDefendersEventAttemptSkipWait",
           _0: a
         }), (a) => ({
@@ -33173,7 +33443,7 @@ function getParsers3(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers3(packetName5, parse190, (a) => ({
+          _0: makeParsers3(packetName5, parse189, (a) => ({
             TAG: "ServerInfo",
             _0: a
           }), (a) => ({
@@ -33196,7 +33466,7 @@ function getParsers3(packetType, fromServer) {
       } else {
         return {
           TAG: "Ok",
-          _0: makeParsers3(packetName5, parse130, (a) => ({
+          _0: makeParsers3(packetName5, parse191, (a) => ({
             TAG: "PlayerPlatformInfo",
             _0: a
           }), (a) => ({
@@ -33212,7 +33482,7 @@ function getParsers3(packetType, fromServer) {
       };
   }
 }
-function parse191(buffer, fromServer, ignoreOpt) {
+function parse192(buffer, fromServer, ignoreOpt) {
   let ignore = ignoreOpt !== void 0 ? ignoreOpt : [];
   let match = buffer.length;
   if (!(match > 2 || match < 0)) {
@@ -33481,7 +33751,7 @@ __export(Packet_exports, {
   WorldDataRequest: () => WorldDataRequest,
   WorldInfo: () => WorldInfo,
   Zones: () => Zones,
-  toBuffer: () => toBuffer185,
+  toBuffer: () => toBuffer186,
   toPacketName: () => toPacketName$1
 });
 
@@ -34268,7 +34538,7 @@ function packetTypeOf$1(packet) {
 function toPacketName(packet) {
   return packetName(packetTypeOf$1(packet));
 }
-function toBuffer185(packet, fromServer) {
+function toBuffer186(packet, fromServer) {
   let packetType = packetTypeOf(packet);
   let err = guardDirection(packetType, fromServer);
   if (err !== void 0) {
@@ -34320,13 +34590,13 @@ function toBuffer185(packet, fromServer) {
     case "NpcUpdate":
       return toBufferResult(toBuffer103(packet._0));
     case "NpcItemStrike":
-      return toBufferResult(toBuffer171(packet._0));
+      return toBufferResult(toBuffer170(packet._0));
     case "ProjectileSync":
       return toBufferResult(toBuffer99(packet._0));
     case "NpcStrike":
       return toBufferResult(toBuffer114(packet._0));
     case "ProjectileDestroy":
-      return toBufferResult(toBuffer143(packet._0));
+      return toBufferResult(toBuffer142(packet._0));
     case "PvpToggle":
       return toBufferResult(toBuffer45(packet._0));
     case "ChestOpen":
@@ -34334,7 +34604,7 @@ function toBuffer185(packet, fromServer) {
     case "ChestItem":
       return toBufferResult(toBuffer5(packet._0));
     case "ActiveContainerSync":
-      return toBufferResult(toBuffer146(packet._0));
+      return toBufferResult(toBuffer145(packet._0));
     case "ChestPlace":
       return toBufferResult(toBuffer7(packet._0));
     case "HealEffect":
@@ -34342,7 +34612,7 @@ function toBuffer185(packet, fromServer) {
     case "Zones":
       return toBufferResult(toBuffer74(packet._0));
     case "PasswordRequired":
-      return toBufferResult(toBuffer137(packet._0));
+      return toBufferResult(toBuffer136(packet._0));
     case "PasswordSend":
       return toBufferResult(toBuffer122(packet._0));
     case "ItemOwnerRemove":
@@ -34364,11 +34634,11 @@ function toBuffer185(packet, fromServer) {
     case "LiquidSet":
       return toBufferResult(toBuffer112(packet._0));
     case "PlayerSpawnSelf":
-      return toBufferResult(toBuffer134(packet._0));
+      return toBufferResult(toBuffer133(packet._0));
     case "PlayerBuffsSet":
       return toBufferResult(toBuffer38(packet._0));
     case "NpcSpecialEffect":
-      return toBufferResult(toBuffer136(packet._0));
+      return toBufferResult(toBuffer135(packet._0));
     case "ChestOrTempleUnlock":
       return toBufferResult(toBuffer6(packet._0));
     case "NpcBuffAdd":
@@ -34380,7 +34650,7 @@ function toBuffer185(packet, fromServer) {
     case "NpcNameUpdate":
       return toBufferResult(toBuffer30(packet._0));
     case "GoodEvilUpdate":
-      return toBufferResult(toBuffer129(packet._0));
+      return toBufferResult(toBuffer128(packet._0));
     case "HarpPlay":
       return toBufferResult(toBuffer109(packet._0));
     case "SwitchHit":
@@ -34398,7 +34668,7 @@ function toBuffer185(packet, fromServer) {
     case "Teleport":
       return toBufferResult(toBuffer53(packet._0));
     case "PlayerHealOther":
-      return toBufferResult(toBuffer133(packet._0));
+      return toBufferResult(toBuffer132(packet._0));
     case "DimensionsUpdate":
       return toBufferResult(toBuffer13(packet._0));
     case "ClientUuid":
@@ -34418,7 +34688,7 @@ function toBuffer185(packet, fromServer) {
     case "AnglerQuestComplete":
       return toBufferResult(toBuffer2(packet._0));
     case "AnglerQuestsCompletedAmount":
-      return toBufferResult(toBuffer158(packet._0));
+      return toBufferResult(toBuffer157(packet._0));
     case "TemporaryAnimationCreate":
       return toBufferResult(toBuffer55(packet._0));
     case "InvasionProgressReport":
@@ -34428,7 +34698,7 @@ function toBuffer185(packet, fromServer) {
     case "PlayerChestIndexSync":
       return toBufferResult(toBuffer39(packet._0));
     case "CombatNumberCreate":
-      return toBufferResult(toBuffer144(packet._0));
+      return toBufferResult(toBuffer143(packet._0));
     case "NetModuleLoad":
       return toBufferResult(toBuffer22(packet._0));
     case "NpcKillCount":
@@ -34444,9 +34714,9 @@ function toBuffer185(packet, fromServer) {
     case "ItemDropModify":
       return toBufferResult(toBuffer115(packet._0));
     case "ItemFramePlace":
-      return toBufferResult(toBuffer130(packet._0));
+      return toBufferResult(toBuffer129(packet._0));
     case "ItemDropInstancedUpdate":
-      return toBufferResult(toBuffer155(packet._0));
+      return toBufferResult(toBuffer154(packet._0));
     case "EmoteBubble":
       return toBufferResult(toBuffer107(packet._0));
     case "ExtraValueSync":
@@ -34458,21 +34728,21 @@ function toBuffer185(packet, fromServer) {
     case "PortalKill":
       return toBufferResult(toBuffer120(packet._0));
     case "PlayerTeleportPortal":
-      return toBufferResult(toBuffer149(packet._0));
+      return toBufferResult(toBuffer148(packet._0));
     case "NpcKilledNotification":
-      return toBufferResult(toBuffer152(packet._0));
+      return toBufferResult(toBuffer151(packet._0));
     case "EventNotification":
-      return toBufferResult(toBuffer138(packet._0));
+      return toBufferResult(toBuffer137(packet._0));
     case "MinionTargetUpdate":
-      return toBufferResult(toBuffer145(packet._0));
+      return toBufferResult(toBuffer144(packet._0));
     case "NpcTeleportPortal":
       return toBufferResult(toBuffer33(packet._0));
     case "ShieldStrengthsUpdate":
-      return toBufferResult(toBuffer153(packet._0));
+      return toBufferResult(toBuffer152(packet._0));
     case "NebulaLevelUp":
       return toBufferResult(toBuffer125(packet._0));
     case "MoonLordCountdown":
-      return toBufferResult(toBuffer141(packet._0));
+      return toBufferResult(toBuffer140(packet._0));
     case "NpcShopItem":
       return toBufferResult(toBuffer31(packet._0));
     case "GemLockToggle":
@@ -34484,9 +34754,9 @@ function toBuffer185(packet, fromServer) {
     case "WiredCannonShot":
       return toBufferResult(toBuffer72(packet._0));
     case "MassWireOperation":
-      return toBufferResult(toBuffer140(packet._0));
+      return toBufferResult(toBuffer139(packet._0));
     case "MassWireOperationPay":
-      return toBufferResult(toBuffer148(packet._0));
+      return toBufferResult(toBuffer147(packet._0));
     case "PartyToggle":
       return toBufferResult(toBuffer35(packet._0));
     case "TreeGrowFx":
@@ -34494,17 +34764,17 @@ function toBuffer185(packet, fromServer) {
     case "CrystalInvasionStart":
       return toBufferResult(toBuffer12(packet._0));
     case "CrystalInvasionWipeAll":
-      return toBufferResult(toBuffer154(packet._0));
+      return toBufferResult(toBuffer153(packet._0));
     case "MinionAttackTargetUpdate":
-      return toBufferResult(toBuffer157(packet._0));
+      return toBufferResult(toBuffer156(packet._0));
     case "CrystalInvasionSendWaitTime":
-      return toBufferResult(toBuffer159(packet._0));
+      return toBufferResult(toBuffer158(packet._0));
     case "PlayerDamage":
       return toBufferResult(toBuffer100(packet._0));
     case "PlayerDeath":
       return toBufferResult(toBuffer41(packet._0));
     case "CombatTextCreate":
-      return toBufferResult(toBuffer135(packet._0));
+      return toBufferResult(toBuffer134(packet._0));
     case "Emoji":
       return toBufferResult(toBuffer105(packet._0));
     case "TileEntityDisplayDollItemSync":
@@ -34518,11 +34788,11 @@ function toBuffer185(packet, fromServer) {
     case "TilePickingSync":
       return toBufferResult(toBuffer63(packet._0));
     case "RevengeMarkerSync":
-      return toBufferResult(toBuffer142(packet._0));
+      return toBufferResult(toBuffer141(packet._0));
     case "RevengeMarkerRemove":
-      return toBufferResult(toBuffer147(packet._0));
+      return toBufferResult(toBuffer146(packet._0));
     case "GolfBallLandInCup":
-      return toBufferResult(toBuffer139(packet._0));
+      return toBufferResult(toBuffer138(packet._0));
     case "ClientFinishConnectingToServer":
       return toBufferResult(toBuffer8(packet._0));
     case "NpcFishOut":
@@ -34530,15 +34800,15 @@ function toBuffer185(packet, fromServer) {
     case "NpcTamper":
       return toBufferResult(toBuffer113(packet._0));
     case "LegacySoundPlay":
-      return toBufferResult(toBuffer132(packet._0));
+      return toBufferResult(toBuffer131(packet._0));
     case "FoodPlatterTryPlacing":
-      return toBufferResult(toBuffer151(packet._0));
+      return toBufferResult(toBuffer150(packet._0));
     case "PlayerLuckFactorsUpdate":
       return toBufferResult(toBuffer87(packet._0));
     case "PlayerDead":
       return toBufferResult(toBuffer40(packet._0));
     case "CavernMonsterTypeSync":
-      return toBufferResult(toBuffer150(packet._0));
+      return toBufferResult(toBuffer149(packet._0));
     case "NpcBuffRemovalRequest":
       return toBufferResult(toBuffer24(packet._0));
     case "ClientSyncedInventory":
@@ -34548,11 +34818,11 @@ function toBuffer185(packet, fromServer) {
     case "CreditsOrSlimeTransform":
       return toBufferResult(toBuffer11(packet._0));
     case "LucyAxeMessage":
-      return toBufferResult(toBuffer131(packet._0));
+      return toBufferResult(toBuffer130(packet._0));
     case "PiggyBankVoidLensUpdate":
-      return toBufferResult(toBuffer156(packet._0));
+      return toBufferResult(toBuffer155(packet._0));
     case "DungeonDefendersEventAttemptSkipWait":
-      return toBufferResult(toBuffer160(packet._0));
+      return toBufferResult(toBuffer159(packet._0));
     case "HaveDryadDoStardewAnimation":
       return toBufferResult(toBuffer15(packet._0));
     case "ItemDropShimmeredUpdate":
@@ -34562,7 +34832,7 @@ function toBuffer185(packet, fromServer) {
     case "LoadoutSwitch":
       return toBufferResult(toBuffer21(packet._0));
     case "ItemDropProtectedUpdate":
-      return toBufferResult(toBuffer181(packet._0));
+      return toBufferResult(toBuffer180(packet._0));
     case "DeadCellsDisplayJarTryPlacing":
       return toBufferResult(toBuffer76(packet._0));
     case "PlayerSpectate":
@@ -34594,7 +34864,7 @@ function toBuffer185(packet, fromServer) {
     case "ServerInfo":
       return toBufferResult(toBuffer106(packet._0, fromServer));
     case "PlayerPlatformInfo":
-      return toBufferResult(toBuffer128(packet._0));
+      return toBufferResult(toBuffer127(packet._0));
     case "CustomServerAck":
       return toBufferResult(toBuffer121(packet._0));
   }
@@ -35306,7 +35576,7 @@ __export(PacketV1456_exports, {
   WorldDataRequest: () => WorldDataRequest2,
   WorldInfo: () => WorldInfo2,
   Zones: () => Zones2,
-  toBuffer: () => toBuffer186,
+  toBuffer: () => toBuffer187,
   toPacketName: () => toPacketName$12
 });
 function packetTypeOf2(packet) {
@@ -36059,7 +36329,7 @@ function packetTypeOf$12(packet) {
 function toPacketName2(packet) {
   return packetName3(packetTypeOf$12(packet));
 }
-function toBuffer186(packet, fromServer) {
+function toBuffer187(packet, fromServer) {
   let packetType = packetTypeOf2(packet);
   let err = guardDirection2(packetType, fromServer);
   if (err !== void 0) {
@@ -36079,7 +36349,7 @@ function toBuffer186(packet, fromServer) {
     case "WorldDataRequest":
       return toBufferResult(toBuffer73(packet._0));
     case "WorldInfo":
-      return toBufferResult(toBuffer165(packet._0));
+      return toBufferResult(toBuffer164(packet._0));
     case "InitialTileSectionsRequest":
       return toBufferResult(toBuffer79(packet._0));
     case "Status":
@@ -36091,7 +36361,7 @@ function toBuffer186(packet, fromServer) {
     case "PlayerSpawn":
       return toBufferResult(toBuffer95(packet._0));
     case "PlayerUpdate":
-      return toBufferResult(toBuffer170(packet._0));
+      return toBufferResult(toBuffer169(packet._0));
     case "PlayerActive":
       return toBufferResult(toBuffer102(packet._0));
     case "PlayerHealth":
@@ -36105,19 +36375,19 @@ function toBuffer186(packet, fromServer) {
     case "TileSquareSend":
       return toBufferResult(toBuffer66(packet._0));
     case "ItemDropUpdate":
-      return toBufferResult(toBuffer174(packet._0));
+      return toBufferResult(toBuffer173(packet._0));
     case "ItemOwner":
-      return toBufferResult(toBuffer163(packet._0));
-    case "NpcUpdate":
-      return toBufferResult(toBuffer164(packet._0));
-    case "NpcItemStrike":
-      return toBufferResult(toBuffer171(packet._0));
-    case "ProjectileSync":
-      return toBufferResult(toBuffer175(packet._0));
-    case "NpcStrike":
       return toBufferResult(toBuffer162(packet._0));
+    case "NpcUpdate":
+      return toBufferResult(toBuffer163(packet._0));
+    case "NpcItemStrike":
+      return toBufferResult(toBuffer170(packet._0));
+    case "ProjectileSync":
+      return toBufferResult(toBuffer174(packet._0));
+    case "NpcStrike":
+      return toBufferResult(toBuffer161(packet._0));
     case "ProjectileDestroy":
-      return toBufferResult(toBuffer178(packet._0));
+      return toBufferResult(toBuffer177(packet._0));
     case "PvpToggle":
       return toBufferResult(toBuffer45(packet._0));
     case "ChestOpen":
@@ -36125,7 +36395,7 @@ function toBuffer186(packet, fromServer) {
     case "ChestItem":
       return toBufferResult(toBuffer5(packet._0));
     case "ActiveContainerSync":
-      return toBufferResult(toBuffer146(packet._0));
+      return toBufferResult(toBuffer145(packet._0));
     case "ChestPlace":
       return toBufferResult(toBuffer7(packet._0));
     case "HealEffect":
@@ -36133,15 +36403,15 @@ function toBuffer186(packet, fromServer) {
     case "Zones":
       return toBufferResult(toBuffer74(packet._0));
     case "PasswordRequired":
-      return toBufferResult(toBuffer137(packet._0));
+      return toBufferResult(toBuffer136(packet._0));
     case "PasswordSend":
       return toBufferResult(toBuffer122(packet._0));
     case "ItemOwnerRemove":
-      return toBufferResult(toBuffer176(packet._0));
+      return toBufferResult(toBuffer175(packet._0));
     case "NpcTalk":
       return toBufferResult(toBuffer32(packet._0));
     case "PlayerAnimation":
-      return toBufferResult(toBuffer177(packet._0));
+      return toBufferResult(toBuffer176(packet._0));
     case "PlayerMana":
       return toBufferResult(toBuffer43(packet._0));
     case "ManaEffect":
@@ -36155,11 +36425,11 @@ function toBuffer186(packet, fromServer) {
     case "LiquidSet":
       return toBufferResult(toBuffer112(packet._0));
     case "PlayerSpawnSelf":
-      return toBufferResult(toBuffer134(packet._0));
+      return toBufferResult(toBuffer133(packet._0));
     case "PlayerBuffsSet":
       return toBufferResult(toBuffer38(packet._0));
     case "NpcSpecialEffect":
-      return toBufferResult(toBuffer136(packet._0));
+      return toBufferResult(toBuffer135(packet._0));
     case "ChestOrTempleUnlock":
       return toBufferResult(toBuffer6(packet._0));
     case "NpcBuffAdd":
@@ -36171,7 +36441,7 @@ function toBuffer186(packet, fromServer) {
     case "NpcNameUpdate":
       return toBufferResult(toBuffer30(packet._0));
     case "GoodEvilUpdate":
-      return toBufferResult(toBuffer129(packet._0));
+      return toBufferResult(toBuffer128(packet._0));
     case "HarpPlay":
       return toBufferResult(toBuffer109(packet._0));
     case "SwitchHit":
@@ -36181,7 +36451,7 @@ function toBuffer186(packet, fromServer) {
     case "BossOrInvasionSpawn":
       return toBufferResult(toBuffer3(packet._0));
     case "PlayerDodge":
-      return toBufferResult(toBuffer168(packet._0));
+      return toBufferResult(toBuffer167(packet._0));
     case "TilePaint":
       return toBufferResult(toBuffer62(packet._0));
     case "WallPaint":
@@ -36189,7 +36459,7 @@ function toBuffer186(packet, fromServer) {
     case "Teleport":
       return toBufferResult(toBuffer53(packet._0));
     case "PlayerHealOther":
-      return toBufferResult(toBuffer133(packet._0));
+      return toBufferResult(toBuffer132(packet._0));
     case "DimensionsUpdate":
       return toBufferResult(toBuffer13(packet._0));
     case "ClientUuid":
@@ -36197,7 +36467,7 @@ function toBuffer186(packet, fromServer) {
     case "ChestName":
       return toBufferResult(toBuffer110(packet._0));
     case "NpcCatch":
-      return toBufferResult(toBuffer161(packet._0));
+      return toBufferResult(toBuffer160(packet._0));
     case "NpcRelease":
       return toBufferResult(toBuffer119(packet._0));
     case "TravellingMerchantInventory":
@@ -36209,7 +36479,7 @@ function toBuffer186(packet, fromServer) {
     case "AnglerQuestComplete":
       return toBufferResult(toBuffer2(packet._0));
     case "AnglerQuestsCompletedAmount":
-      return toBufferResult(toBuffer158(packet._0));
+      return toBufferResult(toBuffer157(packet._0));
     case "TemporaryAnimationCreate":
       return toBufferResult(toBuffer55(packet._0));
     case "InvasionProgressReport":
@@ -36219,9 +36489,9 @@ function toBuffer186(packet, fromServer) {
     case "PlayerChestIndexSync":
       return toBufferResult(toBuffer39(packet._0));
     case "CombatNumberCreate":
-      return toBufferResult(toBuffer144(packet._0));
+      return toBufferResult(toBuffer143(packet._0));
     case "NetModuleLoad":
-      return toBufferResult(toBuffer172(packet._0));
+      return toBufferResult(toBuffer171(packet._0));
     case "NpcKillCount":
       return toBufferResult(toBuffer29(packet._0));
     case "PlayerStealth":
@@ -36233,13 +36503,13 @@ function toBuffer186(packet, fromServer) {
     case "TileEntityPlace":
       return toBufferResult(toBuffer59(packet._0));
     case "ItemDropModify":
-      return toBufferResult(toBuffer173(packet._0));
+      return toBufferResult(toBuffer172(packet._0));
     case "ItemFramePlace":
-      return toBufferResult(toBuffer130(packet._0));
+      return toBufferResult(toBuffer129(packet._0));
     case "ItemDropInstancedUpdate":
-      return toBufferResult(toBuffer180(packet._0));
+      return toBufferResult(toBuffer179(packet._0));
     case "EmoteBubble":
-      return toBufferResult(toBuffer167(packet._0));
+      return toBufferResult(toBuffer166(packet._0));
     case "ExtraValueSync":
       return toBufferResult(toBuffer14(packet._0));
     case "SocialHandshake":
@@ -36247,21 +36517,21 @@ function toBuffer186(packet, fromServer) {
     case "PortalKill":
       return toBufferResult(toBuffer120(packet._0));
     case "PlayerTeleportPortal":
-      return toBufferResult(toBuffer149(packet._0));
+      return toBufferResult(toBuffer148(packet._0));
     case "NpcKilledNotification":
-      return toBufferResult(toBuffer152(packet._0));
+      return toBufferResult(toBuffer151(packet._0));
     case "EventNotification":
-      return toBufferResult(toBuffer138(packet._0));
+      return toBufferResult(toBuffer137(packet._0));
     case "MinionTargetUpdate":
-      return toBufferResult(toBuffer145(packet._0));
+      return toBufferResult(toBuffer144(packet._0));
     case "NpcTeleportPortal":
       return toBufferResult(toBuffer33(packet._0));
     case "ShieldStrengthsUpdate":
-      return toBufferResult(toBuffer153(packet._0));
+      return toBufferResult(toBuffer152(packet._0));
     case "NebulaLevelUp":
       return toBufferResult(toBuffer125(packet._0));
     case "MoonLordCountdown":
-      return toBufferResult(toBuffer141(packet._0));
+      return toBufferResult(toBuffer140(packet._0));
     case "NpcShopItem":
       return toBufferResult(toBuffer31(packet._0));
     case "GemLockToggle":
@@ -36273,9 +36543,9 @@ function toBuffer186(packet, fromServer) {
     case "WiredCannonShot":
       return toBufferResult(toBuffer72(packet._0));
     case "MassWireOperation":
-      return toBufferResult(toBuffer140(packet._0));
+      return toBufferResult(toBuffer139(packet._0));
     case "MassWireOperationPay":
-      return toBufferResult(toBuffer148(packet._0));
+      return toBufferResult(toBuffer147(packet._0));
     case "PartyToggle":
       return toBufferResult(toBuffer35(packet._0));
     case "TreeGrowFx":
@@ -36283,17 +36553,17 @@ function toBuffer186(packet, fromServer) {
     case "CrystalInvasionStart":
       return toBufferResult(toBuffer12(packet._0));
     case "CrystalInvasionWipeAll":
-      return toBufferResult(toBuffer154(packet._0));
+      return toBufferResult(toBuffer153(packet._0));
     case "MinionAttackTargetUpdate":
-      return toBufferResult(toBuffer157(packet._0));
+      return toBufferResult(toBuffer156(packet._0));
     case "CrystalInvasionSendWaitTime":
-      return toBufferResult(toBuffer159(packet._0));
+      return toBufferResult(toBuffer158(packet._0));
     case "PlayerDamage":
-      return toBufferResult(toBuffer169(packet._0));
+      return toBufferResult(toBuffer168(packet._0));
     case "PlayerDeath":
       return toBufferResult(toBuffer41(packet._0));
     case "CombatTextCreate":
-      return toBufferResult(toBuffer135(packet._0));
+      return toBufferResult(toBuffer134(packet._0));
     case "Emoji":
       return toBufferResult(toBuffer105(packet._0));
     case "TileEntityDisplayDollItemSync":
@@ -36307,11 +36577,11 @@ function toBuffer186(packet, fromServer) {
     case "TilePickingSync":
       return toBufferResult(toBuffer63(packet._0));
     case "RevengeMarkerSync":
-      return toBufferResult(toBuffer142(packet._0));
+      return toBufferResult(toBuffer141(packet._0));
     case "RevengeMarkerRemove":
-      return toBufferResult(toBuffer147(packet._0));
+      return toBufferResult(toBuffer146(packet._0));
     case "GolfBallLandInCup":
-      return toBufferResult(toBuffer139(packet._0));
+      return toBufferResult(toBuffer138(packet._0));
     case "ClientFinishConnectingToServer":
       return toBufferResult(toBuffer8(packet._0));
     case "NpcFishOut":
@@ -36319,15 +36589,15 @@ function toBuffer186(packet, fromServer) {
     case "NpcTamper":
       return toBufferResult(toBuffer113(packet._0));
     case "LegacySoundPlay":
-      return toBufferResult(toBuffer132(packet._0));
+      return toBufferResult(toBuffer131(packet._0));
     case "FoodPlatterTryPlacing":
-      return toBufferResult(toBuffer151(packet._0));
+      return toBufferResult(toBuffer150(packet._0));
     case "PlayerLuckFactorsUpdate":
       return toBufferResult(toBuffer87(packet._0));
     case "PlayerDead":
       return toBufferResult(toBuffer40(packet._0));
     case "CavernMonsterTypeSync":
-      return toBufferResult(toBuffer150(packet._0));
+      return toBufferResult(toBuffer149(packet._0));
     case "NpcBuffRemovalRequest":
       return toBufferResult(toBuffer24(packet._0));
     case "Unused":
@@ -36338,11 +36608,11 @@ function toBuffer186(packet, fromServer) {
     case "CreditsOrSlimeTransform":
       return toBufferResult(toBuffer11(packet._0));
     case "LucyAxeMessage":
-      return toBufferResult(toBuffer131(packet._0));
+      return toBufferResult(toBuffer130(packet._0));
     case "PiggyBankVoidLensUpdate":
-      return toBufferResult(toBuffer182(packet._0));
+      return toBufferResult(toBuffer181(packet._0));
     case "DungeonDefendersEventAttemptSkipWait":
-      return toBufferResult(toBuffer160(packet._0));
+      return toBufferResult(toBuffer159(packet._0));
     case "HaveDryadDoStardewAnimation":
       return toBufferResult(toBuffer15(packet._0));
     case "ItemDropShimmeredUpdate":
@@ -36352,7 +36622,7 @@ function toBuffer186(packet, fromServer) {
     case "LoadoutSwitch":
       return toBufferResult(toBuffer21(packet._0));
     case "ItemDropProtectedUpdate":
-      return toBufferResult(toBuffer181(packet._0));
+      return toBufferResult(toBuffer180(packet._0));
     case "DeadCellsDisplayJarTryPlacing":
       return toBufferResult(toBuffer76(packet._0));
     case "PlayerSpectate":
@@ -36380,9 +36650,9 @@ function toBuffer186(packet, fromServer) {
     case "HostToken":
       return toBufferResult(toBuffer78(packet._0));
     case "ServerInfo":
-      return toBufferResult(toBuffer166(packet._0));
+      return toBufferResult(toBuffer165(packet._0));
     case "PlayerPlatformInfo":
-      return toBufferResult(toBuffer179(packet._0));
+      return toBufferResult(toBuffer178(packet._0));
   }
 }
 function toPacketName$12(packet) {
@@ -37089,7 +37359,7 @@ __export(PacketV1457_exports, {
   WorldDataRequest: () => WorldDataRequest3,
   WorldInfo: () => WorldInfo3,
   Zones: () => Zones3,
-  toBuffer: () => toBuffer187,
+  toBuffer: () => toBuffer188,
   toPacketName: () => toPacketName$13
 });
 function packetTypeOf3(packet) {
@@ -37847,7 +38117,7 @@ function packetTypeOf$13(packet) {
 function toPacketName3(packet) {
   return packetName2(packetTypeOf$13(packet));
 }
-function toBuffer187(packet, fromServer) {
+function toBuffer188(packet, fromServer) {
   let packetType = packetTypeOf3(packet);
   let err = guardDirection3(packetType, fromServer);
   if (err !== void 0) {
@@ -37867,7 +38137,7 @@ function toBuffer187(packet, fromServer) {
     case "WorldDataRequest":
       return toBufferResult(toBuffer73(packet._0));
     case "WorldInfo":
-      return toBufferResult(toBuffer183(packet._0));
+      return toBufferResult(toBuffer182(packet._0));
     case "InitialTileSectionsRequest":
       return toBufferResult(toBuffer79(packet._0));
     case "Status":
@@ -37899,13 +38169,13 @@ function toBuffer187(packet, fromServer) {
     case "NpcUpdate":
       return toBufferResult(toBuffer103(packet._0));
     case "NpcItemStrike":
-      return toBufferResult(toBuffer171(packet._0));
+      return toBufferResult(toBuffer170(packet._0));
     case "ProjectileSync":
-      return toBufferResult(toBuffer99(packet._0));
+      return toBufferResult(toBuffer184(packet._0));
     case "NpcStrike":
       return toBufferResult(toBuffer114(packet._0));
     case "ProjectileDestroy":
-      return toBufferResult(toBuffer143(packet._0));
+      return toBufferResult(toBuffer142(packet._0));
     case "PvpToggle":
       return toBufferResult(toBuffer45(packet._0));
     case "ChestOpen":
@@ -37913,7 +38183,7 @@ function toBuffer187(packet, fromServer) {
     case "ChestItem":
       return toBufferResult(toBuffer5(packet._0));
     case "ActiveContainerSync":
-      return toBufferResult(toBuffer146(packet._0));
+      return toBufferResult(toBuffer145(packet._0));
     case "ChestPlace":
       return toBufferResult(toBuffer7(packet._0));
     case "HealEffect":
@@ -37921,7 +38191,7 @@ function toBuffer187(packet, fromServer) {
     case "Zones":
       return toBufferResult(toBuffer74(packet._0));
     case "PasswordRequired":
-      return toBufferResult(toBuffer137(packet._0));
+      return toBufferResult(toBuffer136(packet._0));
     case "PasswordSend":
       return toBufferResult(toBuffer122(packet._0));
     case "ItemOwnerRemove":
@@ -37929,7 +38199,7 @@ function toBuffer187(packet, fromServer) {
     case "NpcTalk":
       return toBufferResult(toBuffer32(packet._0));
     case "PlayerAnimation":
-      return toBufferResult(toBuffer177(packet._0));
+      return toBufferResult(toBuffer176(packet._0));
     case "PlayerMana":
       return toBufferResult(toBuffer43(packet._0));
     case "ManaEffect":
@@ -37943,11 +38213,11 @@ function toBuffer187(packet, fromServer) {
     case "LiquidSet":
       return toBufferResult(toBuffer112(packet._0));
     case "PlayerSpawnSelf":
-      return toBufferResult(toBuffer134(packet._0));
+      return toBufferResult(toBuffer133(packet._0));
     case "PlayerBuffsSet":
       return toBufferResult(toBuffer38(packet._0));
     case "NpcSpecialEffect":
-      return toBufferResult(toBuffer136(packet._0));
+      return toBufferResult(toBuffer135(packet._0));
     case "ChestOrTempleUnlock":
       return toBufferResult(toBuffer6(packet._0));
     case "NpcBuffAdd":
@@ -37959,7 +38229,7 @@ function toBuffer187(packet, fromServer) {
     case "NpcNameUpdate":
       return toBufferResult(toBuffer30(packet._0));
     case "GoodEvilUpdate":
-      return toBufferResult(toBuffer129(packet._0));
+      return toBufferResult(toBuffer128(packet._0));
     case "HarpPlay":
       return toBufferResult(toBuffer109(packet._0));
     case "SwitchHit":
@@ -37977,7 +38247,7 @@ function toBuffer187(packet, fromServer) {
     case "Teleport":
       return toBufferResult(toBuffer53(packet._0));
     case "PlayerHealOther":
-      return toBufferResult(toBuffer133(packet._0));
+      return toBufferResult(toBuffer132(packet._0));
     case "DimensionsUpdate":
       return toBufferResult(toBuffer13(packet._0));
     case "ClientUuid":
@@ -37997,7 +38267,7 @@ function toBuffer187(packet, fromServer) {
     case "AnglerQuestComplete":
       return toBufferResult(toBuffer2(packet._0));
     case "AnglerQuestsCompletedAmount":
-      return toBufferResult(toBuffer158(packet._0));
+      return toBufferResult(toBuffer157(packet._0));
     case "TemporaryAnimationCreate":
       return toBufferResult(toBuffer55(packet._0));
     case "InvasionProgressReport":
@@ -38007,7 +38277,7 @@ function toBuffer187(packet, fromServer) {
     case "PlayerChestIndexSync":
       return toBufferResult(toBuffer39(packet._0));
     case "CombatNumberCreate":
-      return toBufferResult(toBuffer144(packet._0));
+      return toBufferResult(toBuffer143(packet._0));
     case "NetModuleLoad":
       return toBufferResult(toBuffer22(packet._0));
     case "NpcKillCount":
@@ -38021,13 +38291,13 @@ function toBuffer187(packet, fromServer) {
     case "TileEntityPlace":
       return toBufferResult(toBuffer59(packet._0));
     case "ItemDropModify":
-      return toBufferResult(toBuffer173(packet._0));
+      return toBufferResult(toBuffer172(packet._0));
     case "ItemFramePlace":
-      return toBufferResult(toBuffer130(packet._0));
+      return toBufferResult(toBuffer129(packet._0));
     case "ItemDropInstancedUpdate":
-      return toBufferResult(toBuffer155(packet._0));
+      return toBufferResult(toBuffer154(packet._0));
     case "EmoteBubble":
-      return toBufferResult(toBuffer167(packet._0));
+      return toBufferResult(toBuffer166(packet._0));
     case "ExtraValueSync":
       return toBufferResult(toBuffer14(packet._0));
     case "SocialHandshake":
@@ -38037,21 +38307,21 @@ function toBuffer187(packet, fromServer) {
     case "PortalKill":
       return toBufferResult(toBuffer120(packet._0));
     case "PlayerTeleportPortal":
-      return toBufferResult(toBuffer149(packet._0));
+      return toBufferResult(toBuffer148(packet._0));
     case "NpcKilledNotification":
-      return toBufferResult(toBuffer152(packet._0));
+      return toBufferResult(toBuffer151(packet._0));
     case "EventNotification":
-      return toBufferResult(toBuffer138(packet._0));
+      return toBufferResult(toBuffer137(packet._0));
     case "MinionTargetUpdate":
-      return toBufferResult(toBuffer145(packet._0));
+      return toBufferResult(toBuffer144(packet._0));
     case "NpcTeleportPortal":
       return toBufferResult(toBuffer33(packet._0));
     case "ShieldStrengthsUpdate":
-      return toBufferResult(toBuffer153(packet._0));
+      return toBufferResult(toBuffer152(packet._0));
     case "NebulaLevelUp":
       return toBufferResult(toBuffer125(packet._0));
     case "MoonLordCountdown":
-      return toBufferResult(toBuffer141(packet._0));
+      return toBufferResult(toBuffer140(packet._0));
     case "NpcShopItem":
       return toBufferResult(toBuffer31(packet._0));
     case "GemLockToggle":
@@ -38063,9 +38333,9 @@ function toBuffer187(packet, fromServer) {
     case "WiredCannonShot":
       return toBufferResult(toBuffer72(packet._0));
     case "MassWireOperation":
-      return toBufferResult(toBuffer140(packet._0));
+      return toBufferResult(toBuffer139(packet._0));
     case "MassWireOperationPay":
-      return toBufferResult(toBuffer148(packet._0));
+      return toBufferResult(toBuffer147(packet._0));
     case "PartyToggle":
       return toBufferResult(toBuffer35(packet._0));
     case "TreeGrowFx":
@@ -38073,17 +38343,17 @@ function toBuffer187(packet, fromServer) {
     case "CrystalInvasionStart":
       return toBufferResult(toBuffer12(packet._0));
     case "CrystalInvasionWipeAll":
-      return toBufferResult(toBuffer154(packet._0));
+      return toBufferResult(toBuffer153(packet._0));
     case "MinionAttackTargetUpdate":
-      return toBufferResult(toBuffer157(packet._0));
+      return toBufferResult(toBuffer156(packet._0));
     case "CrystalInvasionSendWaitTime":
-      return toBufferResult(toBuffer159(packet._0));
+      return toBufferResult(toBuffer158(packet._0));
     case "PlayerDamage":
-      return toBufferResult(toBuffer169(packet._0));
+      return toBufferResult(toBuffer168(packet._0));
     case "PlayerDeath":
       return toBufferResult(toBuffer41(packet._0));
     case "CombatTextCreate":
-      return toBufferResult(toBuffer135(packet._0));
+      return toBufferResult(toBuffer134(packet._0));
     case "Emoji":
       return toBufferResult(toBuffer105(packet._0));
     case "TileEntityDisplayDollItemSync":
@@ -38097,11 +38367,11 @@ function toBuffer187(packet, fromServer) {
     case "TilePickingSync":
       return toBufferResult(toBuffer63(packet._0));
     case "RevengeMarkerSync":
-      return toBufferResult(toBuffer142(packet._0));
+      return toBufferResult(toBuffer141(packet._0));
     case "RevengeMarkerRemove":
-      return toBufferResult(toBuffer147(packet._0));
+      return toBufferResult(toBuffer146(packet._0));
     case "GolfBallLandInCup":
-      return toBufferResult(toBuffer139(packet._0));
+      return toBufferResult(toBuffer138(packet._0));
     case "ClientFinishConnectingToServer":
       return toBufferResult(toBuffer8(packet._0));
     case "NpcFishOut":
@@ -38109,15 +38379,15 @@ function toBuffer187(packet, fromServer) {
     case "NpcTamper":
       return toBufferResult(toBuffer113(packet._0));
     case "LegacySoundPlay":
-      return toBufferResult(toBuffer132(packet._0));
+      return toBufferResult(toBuffer131(packet._0));
     case "FoodPlatterTryPlacing":
-      return toBufferResult(toBuffer151(packet._0));
+      return toBufferResult(toBuffer150(packet._0));
     case "PlayerLuckFactorsUpdate":
       return toBufferResult(toBuffer87(packet._0));
     case "PlayerDead":
       return toBufferResult(toBuffer40(packet._0));
     case "CavernMonsterTypeSync":
-      return toBufferResult(toBuffer150(packet._0));
+      return toBufferResult(toBuffer149(packet._0));
     case "NpcBuffRemovalRequest":
       return toBufferResult(toBuffer24(packet._0));
     case "ClientSyncedInventory":
@@ -38127,11 +38397,11 @@ function toBuffer187(packet, fromServer) {
     case "CreditsOrSlimeTransform":
       return toBufferResult(toBuffer11(packet._0));
     case "LucyAxeMessage":
-      return toBufferResult(toBuffer131(packet._0));
+      return toBufferResult(toBuffer130(packet._0));
     case "PiggyBankVoidLensUpdate":
-      return toBufferResult(toBuffer156(packet._0));
+      return toBufferResult(toBuffer155(packet._0));
     case "DungeonDefendersEventAttemptSkipWait":
-      return toBufferResult(toBuffer160(packet._0));
+      return toBufferResult(toBuffer159(packet._0));
     case "HaveDryadDoStardewAnimation":
       return toBufferResult(toBuffer15(packet._0));
     case "ItemDropShimmeredUpdate":
@@ -38141,7 +38411,7 @@ function toBuffer187(packet, fromServer) {
     case "LoadoutSwitch":
       return toBufferResult(toBuffer21(packet._0));
     case "ItemDropProtectedUpdate":
-      return toBufferResult(toBuffer181(packet._0));
+      return toBufferResult(toBuffer180(packet._0));
     case "DeadCellsDisplayJarTryPlacing":
       return toBufferResult(toBuffer76(packet._0));
     case "PlayerSpectate":
@@ -38171,9 +38441,9 @@ function toBuffer187(packet, fromServer) {
     case "DamageNPCAck":
       return toBufferResult(toBuffer123(packet._0));
     case "ServerInfo":
-      return toBufferResult(toBuffer184(packet._0));
+      return toBufferResult(toBuffer183(packet._0));
     case "PlayerPlatformInfo":
-      return toBufferResult(toBuffer127(packet._0));
+      return toBufferResult(toBuffer185(packet._0));
   }
 }
 function toPacketName$13(packet) {
@@ -38753,18 +39023,18 @@ __export(ParserConverterV1458_exports, {
 // src/ParserV1458.js
 var ParserV1458_exports = {};
 __export(ParserV1458_exports, {
-  parse: () => parse193,
+  parse: () => parse194,
   parseLazy: () => parseLazy4
 });
 
 // src/PacketTypeV1458.js
 var PacketTypeV1458_exports = {};
 __export(PacketTypeV1458_exports, {
-  fromInt: () => fromInt16,
+  fromInt: () => fromInt17,
   packetName: () => packetName4,
-  toInt: () => toInt15
+  toInt: () => toInt16
 });
-function fromInt16(n) {
+function fromInt17(n) {
   switch (n) {
     case 1:
       return "ConnectRequest";
@@ -39090,7 +39360,7 @@ function fromInt16(n) {
       return;
   }
 }
-function toInt15(self) {
+function toInt16(self) {
   switch (self) {
     case "ConnectRequest":
       return 1;
@@ -39744,8 +40014,8 @@ var PacketV1458_WorldInfo_exports = {};
 __export(PacketV1458_WorldInfo_exports, {
   Decode: () => Decode38,
   Encode: () => Encode38,
-  parse: () => parse192,
-  toBuffer: () => toBuffer188
+  parse: () => parse193,
+  toBuffer: () => toBuffer189
 });
 function readEventInfo4(reader) {
   let e = readByte(reader, "eventInfo1");
@@ -39964,7 +40234,7 @@ function readEventInfo4(reader) {
     }
   };
 }
-function parse192(payload) {
+function parse193(payload) {
   let reader = new packetreader_default(payload);
   let e = readInt32(reader, "time");
   if (e.TAG !== "Ok") {
@@ -40429,7 +40699,7 @@ var Decode38 = {
   readSingle,
   readSByte,
   readEventInfo: readEventInfo4,
-  parse: parse192
+  parse: parse193
 };
 function packEventInfo4(writer, eventInfo) {
   let eventInfo1 = fromFlags(eventInfo.shadowOrbSmashed, eventInfo.killedBoss1, eventInfo.killedBoss2, eventInfo.killedBoss3, eventInfo.hardMode, eventInfo.killedClown, eventInfo.serverSidedCharacters, eventInfo.killedPlantBoss);
@@ -40452,15 +40722,15 @@ function packExtraSpawnPoints4(writer, extraSpawnPoints) {
   });
   return writer$1;
 }
-function toBuffer188(self) {
-  return data(packInt16(packInt16(packExtraSpawnPoints4(packSingle(packUInt64(packSByte(packInt16(packInt16(packInt16(packInt16(packInt16(packInt16(packInt16(packByte(packByte(packByte(packEventInfo4(packSingle(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packInt32(packInt32(packInt32(packByte(packByte(packByte(packByte(packInt32(packInt32(packInt32(packByte(packSingle(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packUInt64(packBytes(packByte(packString(packInt32(packInt16(packInt16(packInt16(packInt16(packInt16(packInt16(packByte(packByte(packInt32(setType(make(), toInt15("WorldInfo")), self.time, "time"), self.dayAndMoonInfo, "dayAndMoonInfo"), self.moonPhase, "moonPhase"), self.maxTilesX, "maxTilesX"), self.maxTilesY, "maxTilesY"), self.spawnX, "spawnX"), self.spawnY, "spawnY"), self.worldSurface, "worldSurface"), self.rockLayer, "rockLayer"), self.worldId, "worldId"), self.worldName, "worldName"), self.gameMode, "gameMode"), asArray(self.worldUniqueId), "worldUniqueId"), self.worldGeneratorVersion, "worldGeneratorVersion"), self.moonType, "moonType"), self.treeBackground, "treeBackground"), self.treeBackground2, "treeBackground2"), self.treeBackground3, "treeBackground3"), self.treeBackground4, "treeBackground4"), self.corruptionBackground, "corruptionBackground"), self.jungleBackground, "jungleBackground"), self.snowBackground, "snowBackground"), self.hallowBackground, "hallowBackground"), self.crimsonBackground, "crimsonBackground"), self.desertBackground, "desertBackground"), self.oceanBackground, "oceanBackground"), self.mushroomBackground, "mushroomBackground"), self.underworldBackground, "underworldBackground"), self.iceBackStyle, "iceBackStyle"), self.jungleBackStyle, "jungleBackStyle"), self.hellBackStyle, "hellBackStyle"), self.windSpeedSet, "windSpeedSet"), self.cloudNumber, "cloudNumber"), self.tree1, "tree1"), self.tree2, "tree2"), self.tree3, "tree3"), self.treeStyle1, "treeStyle1"), self.treeStyle2, "treeStyle2"), self.treeStyle3, "treeStyle3"), self.treeStyle4, "treeStyle4"), self.caveBack1, "caveBack1"), self.caveBack2, "caveBack2"), self.caveBack3, "caveBack3"), self.caveBackStyle1, "caveBackStyle1"), self.caveBackStyle2, "caveBackStyle2"), self.caveBackStyle3, "caveBackStyle3"), self.caveBackStyle4, "caveBackStyle4"), self.forest1TreeTopStyle, "forest1TreeTopStyle"), self.forest2TreeTopStyle, "forest2TreeTopStyle"), self.forest3TreeTopStyle, "forest3TreeTopStyle"), self.forest4TreeTopStyle, "forest4TreeTopStyle"), self.corruptionTreeTopStyle, "corruptionTreeTopStyle"), self.jungleTreeTopStyle, "jungleTreeTopStyle"), self.snowTreeTopStyle, "snowTreeTopStyle"), self.hallowTreeTopStyle, "hallowTreeTopStyle"), self.crimsonTreeTopStyle, "crimsonTreeTopStyle"), self.desertTreeTopStyle, "desertTreeTopStyle"), self.oceanTreeTopStyle, "oceanTreeTopStyle"), self.glowingMushroomTreeTopStyle, "glowingMushroomTreeTopStyle"), self.underworldTreeTopStyle, "underworldTreeTopStyle"), self.rain, "rain"), self.eventInfo), toByte(fromFlags(self.lowTiles, self.forceHalloweenForever, self.forceChristmasForever, self.moreLightningSeed, self.noLightningSeed, false, false, false)), "worldFlags"), self.sundialCooldown, "sundialCooldown"), self.moondialCooldown, "moondialCooldown"), self.copperOreTier, "copperOreTier"), self.ironOreTier, "ironOreTier"), self.silverOreTier, "silverOreTier"), self.goldOreTier, "goldOreTier"), self.cobaltOreTier, "cobaltOreTier"), self.mythrilOreTier, "mythrilOreTier"), self.adamantiteOreTier, "adamantiteOreTier"), self.invasionType, "invasionType"), self.lobbyId, "lobbyId"), self.sandstormSeverity, "sandstormSeverity"), self.extraSpawnPoints), self.dungeonX, "dungeonX"), self.dungeonY, "dungeonY"));
+function toBuffer189(self) {
+  return data(packInt16(packInt16(packExtraSpawnPoints4(packSingle(packUInt64(packSByte(packInt16(packInt16(packInt16(packInt16(packInt16(packInt16(packInt16(packByte(packByte(packByte(packEventInfo4(packSingle(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packInt32(packInt32(packInt32(packByte(packByte(packByte(packByte(packInt32(packInt32(packInt32(packByte(packSingle(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packByte(packUInt64(packBytes(packByte(packString(packInt32(packInt16(packInt16(packInt16(packInt16(packInt16(packInt16(packByte(packByte(packInt32(setType(make(), toInt16("WorldInfo")), self.time, "time"), self.dayAndMoonInfo, "dayAndMoonInfo"), self.moonPhase, "moonPhase"), self.maxTilesX, "maxTilesX"), self.maxTilesY, "maxTilesY"), self.spawnX, "spawnX"), self.spawnY, "spawnY"), self.worldSurface, "worldSurface"), self.rockLayer, "rockLayer"), self.worldId, "worldId"), self.worldName, "worldName"), self.gameMode, "gameMode"), asArray(self.worldUniqueId), "worldUniqueId"), self.worldGeneratorVersion, "worldGeneratorVersion"), self.moonType, "moonType"), self.treeBackground, "treeBackground"), self.treeBackground2, "treeBackground2"), self.treeBackground3, "treeBackground3"), self.treeBackground4, "treeBackground4"), self.corruptionBackground, "corruptionBackground"), self.jungleBackground, "jungleBackground"), self.snowBackground, "snowBackground"), self.hallowBackground, "hallowBackground"), self.crimsonBackground, "crimsonBackground"), self.desertBackground, "desertBackground"), self.oceanBackground, "oceanBackground"), self.mushroomBackground, "mushroomBackground"), self.underworldBackground, "underworldBackground"), self.iceBackStyle, "iceBackStyle"), self.jungleBackStyle, "jungleBackStyle"), self.hellBackStyle, "hellBackStyle"), self.windSpeedSet, "windSpeedSet"), self.cloudNumber, "cloudNumber"), self.tree1, "tree1"), self.tree2, "tree2"), self.tree3, "tree3"), self.treeStyle1, "treeStyle1"), self.treeStyle2, "treeStyle2"), self.treeStyle3, "treeStyle3"), self.treeStyle4, "treeStyle4"), self.caveBack1, "caveBack1"), self.caveBack2, "caveBack2"), self.caveBack3, "caveBack3"), self.caveBackStyle1, "caveBackStyle1"), self.caveBackStyle2, "caveBackStyle2"), self.caveBackStyle3, "caveBackStyle3"), self.caveBackStyle4, "caveBackStyle4"), self.forest1TreeTopStyle, "forest1TreeTopStyle"), self.forest2TreeTopStyle, "forest2TreeTopStyle"), self.forest3TreeTopStyle, "forest3TreeTopStyle"), self.forest4TreeTopStyle, "forest4TreeTopStyle"), self.corruptionTreeTopStyle, "corruptionTreeTopStyle"), self.jungleTreeTopStyle, "jungleTreeTopStyle"), self.snowTreeTopStyle, "snowTreeTopStyle"), self.hallowTreeTopStyle, "hallowTreeTopStyle"), self.crimsonTreeTopStyle, "crimsonTreeTopStyle"), self.desertTreeTopStyle, "desertTreeTopStyle"), self.oceanTreeTopStyle, "oceanTreeTopStyle"), self.glowingMushroomTreeTopStyle, "glowingMushroomTreeTopStyle"), self.underworldTreeTopStyle, "underworldTreeTopStyle"), self.rain, "rain"), self.eventInfo), toByte(fromFlags(self.lowTiles, self.forceHalloweenForever, self.forceChristmasForever, self.moreLightningSeed, self.noLightningSeed, false, false, false)), "worldFlags"), self.sundialCooldown, "sundialCooldown"), self.moondialCooldown, "moondialCooldown"), self.copperOreTier, "copperOreTier"), self.ironOreTier, "ironOreTier"), self.silverOreTier, "silverOreTier"), self.goldOreTier, "goldOreTier"), self.cobaltOreTier, "cobaltOreTier"), self.mythrilOreTier, "mythrilOreTier"), self.adamantiteOreTier, "adamantiteOreTier"), self.invasionType, "invasionType"), self.lobbyId, "lobbyId"), self.sandstormSeverity, "sandstormSeverity"), self.extraSpawnPoints), self.dungeonX, "dungeonX"), self.dungeonY, "dungeonY"));
 }
 var Encode38 = {
   packInt16,
   packByte,
   packEventInfo: packEventInfo4,
   packExtraSpawnPoints: packExtraSpawnPoints4,
-  toBuffer: toBuffer188
+  toBuffer: toBuffer189
 };
 
 // src/ParserV1458.js
@@ -40476,22 +40746,22 @@ function mapPacket4(result, packetName5, fn) {
     _0: addPacketContext4(packetName5, e)
   }));
 }
-function makeParsers4(packetName5, parse194, toPacket, toLazyPacket) {
-  let parseWrapped = (payload, _fromServer) => mapPacket4(parse194(payload), packetName5, toPacket);
+function makeParsers4(packetName5, parse195, toPacket, toLazyPacket) {
+  let parseWrapped = (payload, _fromServer) => mapPacket4(parse195(payload), packetName5, toPacket);
   let parseLazyWrapped = (payload, _fromServer) => ({
     TAG: "Ok",
-    _0: toLazyPacket(make4(() => mapError(parse194(payload), (e) => addPacketContext4(packetName5, e))))
+    _0: toLazyPacket(make4(() => mapError(parse195(payload), (e) => addPacketContext4(packetName5, e))))
   });
   return {
     parse: parseWrapped,
     parseLazy: parseLazyWrapped
   };
 }
-function makeParsersWithFromServer4(packetName5, parse194, toPacket, toLazyPacket) {
-  let parseWrapped = (payload, fromServer) => mapPacket4(parse194(payload, fromServer), packetName5, toPacket);
+function makeParsersWithFromServer4(packetName5, parse195, toPacket, toLazyPacket) {
+  let parseWrapped = (payload, fromServer) => mapPacket4(parse195(payload, fromServer), packetName5, toPacket);
   let parseLazyWrapped = (payload, fromServer) => ({
     TAG: "Ok",
-    _0: toLazyPacket(make4(() => mapError(parse194(payload, fromServer), (e) => addPacketContext4(packetName5, e))))
+    _0: toLazyPacket(make4(() => mapError(parse195(payload, fromServer), (e) => addPacketContext4(packetName5, e))))
   });
   return {
     parse: parseWrapped,
@@ -40599,7 +40869,7 @@ function getParsers4(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers4(packetName5, parse192, (a) => ({
+          _0: makeParsers4(packetName5, parse193, (a) => ({
             TAG: "WorldInfo",
             _0: a
           }), (a) => ({
@@ -40830,7 +41100,7 @@ function getParsers4(packetType, fromServer) {
     case "ProjectileSync":
       return {
         TAG: "Ok",
-        _0: makeParsers4(packetName5, parse102, (a) => ({
+        _0: makeParsers4(packetName5, parse190, (a) => ({
           TAG: "ProjectileSync",
           _0: a
         }), (a) => ({
@@ -40852,7 +41122,7 @@ function getParsers4(packetType, fromServer) {
     case "ProjectileDestroy":
       return {
         TAG: "Ok",
-        _0: makeParsers4(packetName5, parse146, (a) => ({
+        _0: makeParsers4(packetName5, parse145, (a) => ({
           TAG: "ProjectileDestroy",
           _0: a
         }), (a) => ({
@@ -40903,7 +41173,7 @@ function getParsers4(packetType, fromServer) {
     case "ActiveContainerSync":
       return {
         TAG: "Ok",
-        _0: makeParsers4(packetName5, parse149, (a) => ({
+        _0: makeParsers4(packetName5, parse148, (a) => ({
           TAG: "ActiveContainerSync",
           _0: a
         }), (a) => ({
@@ -40948,7 +41218,7 @@ function getParsers4(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers4(packetName5, parse140, (a) => ({
+          _0: makeParsers4(packetName5, parse139, (a) => ({
             TAG: "PasswordRequired",
             _0: a
           }), (a) => ({
@@ -41005,7 +41275,7 @@ function getParsers4(packetType, fromServer) {
     case "PlayerAnimation":
       return {
         TAG: "Ok",
-        _0: makeParsers4(packetName5, parse182, (a) => ({
+        _0: makeParsers4(packetName5, parse181, (a) => ({
           TAG: "PlayerAnimation",
           _0: a
         }), (a) => ({
@@ -41090,7 +41360,7 @@ function getParsers4(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers4(packetName5, parse137, (a) => ({
+          _0: makeParsers4(packetName5, parse136, (a) => ({
             TAG: "PlayerSpawnSelf",
             _0: a
           }), (a) => ({
@@ -41118,7 +41388,7 @@ function getParsers4(packetType, fromServer) {
     case "NpcSpecialEffect":
       return {
         TAG: "Ok",
-        _0: makeParsers4(packetName5, parse139, (a) => ({
+        _0: makeParsers4(packetName5, parse138, (a) => ({
           TAG: "NpcSpecialEffect",
           _0: a
         }), (a) => ({
@@ -41192,7 +41462,7 @@ function getParsers4(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers4(packetName5, parse132, (a) => ({
+          _0: makeParsers4(packetName5, parse131, (a) => ({
             TAG: "GoodEvilUpdate",
             _0: a
           }), (a) => ({
@@ -41304,7 +41574,7 @@ function getParsers4(packetType, fromServer) {
     case "PlayerHealOther":
       return {
         TAG: "Ok",
-        _0: makeParsers4(packetName5, parse136, (a) => ({
+        _0: makeParsers4(packetName5, parse135, (a) => ({
           TAG: "PlayerHealOther",
           _0: a
         }), (a) => ({
@@ -41456,7 +41726,7 @@ function getParsers4(packetType, fromServer) {
     case "AnglerQuestsCompletedAmount":
       return {
         TAG: "Ok",
-        _0: makeParsers4(packetName5, parse162, (a) => ({
+        _0: makeParsers4(packetName5, parse161, (a) => ({
           TAG: "AnglerQuestsCompletedAmount",
           _0: a
         }), (a) => ({
@@ -41533,7 +41803,7 @@ function getParsers4(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers4(packetName5, parse147, (a) => ({
+          _0: makeParsers4(packetName5, parse146, (a) => ({
             TAG: "CombatNumberCreate",
             _0: a
           }), (a) => ({
@@ -41638,7 +41908,7 @@ function getParsers4(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers4(packetName5, parse178, (a) => ({
+          _0: makeParsers4(packetName5, parse177, (a) => ({
             TAG: "ItemDropModify",
             _0: a
           }), (a) => ({
@@ -41661,7 +41931,7 @@ function getParsers4(packetType, fromServer) {
       } else {
         return {
           TAG: "Ok",
-          _0: makeParsers4(packetName5, parse133, (a) => ({
+          _0: makeParsers4(packetName5, parse132, (a) => ({
             TAG: "ItemFramePlace",
             _0: a
           }), (a) => ({
@@ -41673,7 +41943,7 @@ function getParsers4(packetType, fromServer) {
     case "ItemDropInstancedUpdate":
       return {
         TAG: "Ok",
-        _0: makeParsers4(packetName5, parse159, (a) => ({
+        _0: makeParsers4(packetName5, parse158, (a) => ({
           TAG: "ItemDropInstancedUpdate",
           _0: a
         }), (a) => ({
@@ -41685,7 +41955,7 @@ function getParsers4(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers4(packetName5, parse172, (a) => ({
+          _0: makeParsers4(packetName5, parse171, (a) => ({
             TAG: "EmoteBubble",
             _0: a
           }), (a) => ({
@@ -41753,7 +42023,7 @@ function getParsers4(packetType, fromServer) {
     case "PlayerTeleportPortal":
       return {
         TAG: "Ok",
-        _0: makeParsers4(packetName5, parse152, (a) => ({
+        _0: makeParsers4(packetName5, parse151, (a) => ({
           TAG: "PlayerTeleportPortal",
           _0: a
         }), (a) => ({
@@ -41765,7 +42035,7 @@ function getParsers4(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers4(packetName5, parse156, (a) => ({
+          _0: makeParsers4(packetName5, parse155, (a) => ({
             TAG: "NpcKilledNotification",
             _0: a
           }), (a) => ({
@@ -41783,7 +42053,7 @@ function getParsers4(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers4(packetName5, parse141, (a) => ({
+          _0: makeParsers4(packetName5, parse140, (a) => ({
             TAG: "EventNotification",
             _0: a
           }), (a) => ({
@@ -41800,7 +42070,7 @@ function getParsers4(packetType, fromServer) {
     case "MinionTargetUpdate":
       return {
         TAG: "Ok",
-        _0: makeParsers4(packetName5, parse148, (a) => ({
+        _0: makeParsers4(packetName5, parse147, (a) => ({
           TAG: "MinionTargetUpdate",
           _0: a
         }), (a) => ({
@@ -41823,7 +42093,7 @@ function getParsers4(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers4(packetName5, parse157, (a) => ({
+          _0: makeParsers4(packetName5, parse156, (a) => ({
             TAG: "ShieldStrengthsUpdate",
             _0: a
           }), (a) => ({
@@ -41852,7 +42122,7 @@ function getParsers4(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers4(packetName5, parse144, (a) => ({
+          _0: makeParsers4(packetName5, parse143, (a) => ({
             TAG: "MoonLordCountdown",
             _0: a
           }), (a) => ({
@@ -41965,7 +42235,7 @@ function getParsers4(packetType, fromServer) {
       } else {
         return {
           TAG: "Ok",
-          _0: makeParsers4(packetName5, parse143, (a) => ({
+          _0: makeParsers4(packetName5, parse142, (a) => ({
             TAG: "MassWireOperation",
             _0: a
           }), (a) => ({
@@ -41978,7 +42248,7 @@ function getParsers4(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers4(packetName5, parse151, (a) => ({
+          _0: makeParsers4(packetName5, parse150, (a) => ({
             TAG: "MassWireOperationPay",
             _0: a
           }), (a) => ({
@@ -42043,7 +42313,7 @@ function getParsers4(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers4(packetName5, parse158, (a) => ({
+          _0: makeParsers4(packetName5, parse157, (a) => ({
             TAG: "CrystalInvasionWipeAll",
             _0: a
           }), (a) => ({
@@ -42060,7 +42330,7 @@ function getParsers4(packetType, fromServer) {
     case "MinionAttackTargetUpdate":
       return {
         TAG: "Ok",
-        _0: makeParsers4(packetName5, parse161, (a) => ({
+        _0: makeParsers4(packetName5, parse160, (a) => ({
           TAG: "MinionAttackTargetUpdate",
           _0: a
         }), (a) => ({
@@ -42072,7 +42342,7 @@ function getParsers4(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers4(packetName5, parse163, (a) => ({
+          _0: makeParsers4(packetName5, parse162, (a) => ({
             TAG: "CrystalInvasionSendWaitTime",
             _0: a
           }), (a) => ({
@@ -42089,7 +42359,7 @@ function getParsers4(packetType, fromServer) {
     case "PlayerDamage":
       return {
         TAG: "Ok",
-        _0: makeParsers4(packetName5, parse174, (a) => ({
+        _0: makeParsers4(packetName5, parse173, (a) => ({
           TAG: "PlayerDamage",
           _0: a
         }), (a) => ({
@@ -42112,7 +42382,7 @@ function getParsers4(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers4(packetName5, parse138, (a) => ({
+          _0: makeParsers4(packetName5, parse137, (a) => ({
             TAG: "CombatTextCreate",
             _0: a
           }), (a) => ({
@@ -42210,7 +42480,7 @@ function getParsers4(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers4(packetName5, parse145, (a) => ({
+          _0: makeParsers4(packetName5, parse144, (a) => ({
             TAG: "RevengeMarkerSync",
             _0: a
           }), (a) => ({
@@ -42228,7 +42498,7 @@ function getParsers4(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers4(packetName5, parse150, (a) => ({
+          _0: makeParsers4(packetName5, parse149, (a) => ({
             TAG: "RevengeMarkerRemove",
             _0: a
           }), (a) => ({
@@ -42245,7 +42515,7 @@ function getParsers4(packetType, fromServer) {
     case "GolfBallLandInCup":
       return {
         TAG: "Ok",
-        _0: makeParsers4(packetName5, parse142, (a) => ({
+        _0: makeParsers4(packetName5, parse141, (a) => ({
           TAG: "GolfBallLandInCup",
           _0: a
         }), (a) => ({
@@ -42311,7 +42581,7 @@ function getParsers4(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers4(packetName5, parse135, (a) => ({
+          _0: makeParsers4(packetName5, parse134, (a) => ({
             TAG: "LegacySoundPlay",
             _0: a
           }), (a) => ({
@@ -42334,7 +42604,7 @@ function getParsers4(packetType, fromServer) {
       } else {
         return {
           TAG: "Ok",
-          _0: makeParsers4(packetName5, parse155, (a) => ({
+          _0: makeParsers4(packetName5, parse154, (a) => ({
             TAG: "FoodPlatterTryPlacing",
             _0: a
           }), (a) => ({
@@ -42376,7 +42646,7 @@ function getParsers4(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers4(packetName5, parse153, (a) => ({
+          _0: makeParsers4(packetName5, parse152, (a) => ({
             TAG: "CavernMonsterTypeSync",
             _0: a
           }), (a) => ({
@@ -42417,7 +42687,7 @@ function getParsers4(packetType, fromServer) {
       } else {
         return {
           TAG: "Ok",
-          _0: makeParsers4(packetName5, parse154, (a) => ({
+          _0: makeParsers4(packetName5, parse153, (a) => ({
             TAG: "ClientSyncedInventory",
             _0: a
           }), (a) => ({
@@ -42451,7 +42721,7 @@ function getParsers4(packetType, fromServer) {
     case "LucyAxeMessage":
       return {
         TAG: "Ok",
-        _0: makeParsers4(packetName5, parse134, (a) => ({
+        _0: makeParsers4(packetName5, parse133, (a) => ({
           TAG: "LucyAxeMessage",
           _0: a
         }), (a) => ({
@@ -42462,7 +42732,7 @@ function getParsers4(packetType, fromServer) {
     case "PiggyBankVoidLensUpdate":
       return {
         TAG: "Ok",
-        _0: makeParsers4(packetName5, parse160, (a) => ({
+        _0: makeParsers4(packetName5, parse159, (a) => ({
           TAG: "PiggyBankVoidLensUpdate",
           _0: a
         }), (a) => ({
@@ -42473,7 +42743,7 @@ function getParsers4(packetType, fromServer) {
     case "DungeonDefendersEventAttemptSkipWait":
       return {
         TAG: "Ok",
-        _0: makeParsers4(packetName5, parse164, (a) => ({
+        _0: makeParsers4(packetName5, parse163, (a) => ({
           TAG: "DungeonDefendersEventAttemptSkipWait",
           _0: a
         }), (a) => ({
@@ -42686,7 +42956,7 @@ function getParsers4(packetType, fromServer) {
       if (fromServer) {
         return {
           TAG: "Ok",
-          _0: makeParsers4(packetName5, parse190, (a) => ({
+          _0: makeParsers4(packetName5, parse189, (a) => ({
             TAG: "ServerInfo",
             _0: a
           }), (a) => ({
@@ -42709,7 +42979,7 @@ function getParsers4(packetType, fromServer) {
       } else {
         return {
           TAG: "Ok",
-          _0: makeParsers4(packetName5, parse130, (a) => ({
+          _0: makeParsers4(packetName5, parse191, (a) => ({
             TAG: "PlayerPlatformInfo",
             _0: a
           }), (a) => ({
@@ -42725,7 +42995,7 @@ function getParsers4(packetType, fromServer) {
       };
   }
 }
-function parse193(buffer, fromServer, ignoreOpt) {
+function parse194(buffer, fromServer, ignoreOpt) {
   let ignore = ignoreOpt !== void 0 ? ignoreOpt : [];
   let match = buffer.length;
   if (!(match > 2 || match < 0)) {
@@ -42737,7 +43007,7 @@ function parse193(buffer, fromServer, ignoreOpt) {
       }
     };
   }
-  let packetType = fromInt16(buffer[2]);
+  let packetType = fromInt17(buffer[2]);
   if (packetType === void 0) {
     return {
       TAG: "Error",
@@ -42791,7 +43061,7 @@ function parseLazy4(buffer, fromServer) {
       }
     };
   }
-  let packetType = fromInt16(buffer[2]);
+  let packetType = fromInt17(buffer[2]);
   if (packetType === void 0) {
     return {
       TAG: "Error",
@@ -42904,7 +43174,7 @@ function convertToLatestIfNeeded(buffer, fromServer) {
     };
   }
   let id = buffer[2];
-  let match = fromInt16(id);
+  let match = fromInt17(id);
   if (match === void 0) {
     return {
       TAG: "Error",
@@ -42933,7 +43203,7 @@ function convertToLatestIfNeeded(buffer, fromServer) {
         _0: "PacketStructureIsSame"
       };
   }
-  return map(parse193(buffer, fromServer, void 0), (packet) => {
+  return map(parse194(buffer, fromServer, void 0), (packet) => {
     switch (packet.TAG) {
       case "WorldInfo":
         let newrecord = { ...packet._0 };
@@ -43107,7 +43377,7 @@ function convertFromLatestIfNeeded(buffer, fromServer) {
         _0: "PacketStructureIsSame"
       };
   }
-  return map(parse165(buffer, fromServer, void 0), (packet) => {
+  return map(parse164(buffer, fromServer, void 0), (packet) => {
     switch (packet.TAG) {
       case "WorldInfo":
         return {
@@ -43884,9 +44154,14 @@ function fromLatest(packet) {
         _0: void 0
       };
     case "PlayerPlatformInfo":
+      let value$6 = packet._0;
+      let platformId = getOr(PlatformId2.fromInt(PlatformId.toInt(value$6.platformId)), "None");
       return {
         TAG: "PlayerPlatformInfo",
-        _0: packet._0
+        _0: {
+          playerId: value$6.playerId,
+          platformId
+        }
       };
     default:
       return packet;
@@ -43979,7 +44254,7 @@ function convertToLatestIfNeeded2(buffer, fromServer) {
       }
     });
   }
-  return map(parse188(buffer, fromServer, void 0), (packet) => {
+  return map(parse187(buffer, fromServer, void 0), (packet) => {
     let packet$1 = toLatest(packet);
     if (packet$1 !== void 0) {
       return {
@@ -44113,7 +44388,7 @@ function convertFromLatestIfNeeded2(buffer, fromServer) {
       }
     });
   }
-  return map(parse165(buffer, fromServer, void 0), (packet) => {
+  return map(parse164(buffer, fromServer, void 0), (packet) => {
     if (packet.TAG === "NetModuleLoad" && packet._0.TAG === "CreativeUnlocks") {
       return "DiscardAsNotExists";
     } else {
@@ -44153,7 +44428,7 @@ function convertToLatestIfNeeded3(buffer, fromServer) {
   }
   switch (match) {
     case "WorldInfo":
-      return map(parse191(buffer, fromServer, void 0), (packet) => {
+      return map(parse192(buffer, fromServer, void 0), (packet) => {
         if (packet.TAG !== "WorldInfo") {
           return "PacketStructureIsSame";
         }
@@ -44232,7 +44507,7 @@ function convertFromLatestIfNeeded3(buffer, fromServer) {
   }
   switch (match) {
     case "WorldInfo":
-      return map(parse165(buffer, fromServer, void 0), (packet) => {
+      return map(parse164(buffer, fromServer, void 0), (packet) => {
         if (packet.TAG === "WorldInfo") {
           return {
             TAG: "ConvertedFromLatest",
@@ -44475,7 +44750,7 @@ __export(PacketV1458_exports, {
   WorldDataRequest: () => WorldDataRequest4,
   WorldInfo: () => WorldInfo4,
   Zones: () => Zones4,
-  toBuffer: () => toBuffer189,
+  toBuffer: () => toBuffer190,
   toPacketName: () => toPacketName$14
 });
 function packetTypeOf4(packet) {
@@ -45234,7 +45509,7 @@ function packetTypeOf$14(packet) {
 function toPacketName4(packet) {
   return packetName4(packetTypeOf$14(packet));
 }
-function toBuffer189(packet, fromServer) {
+function toBuffer190(packet, fromServer) {
   let packetType = packetTypeOf4(packet);
   let err = guardDirection4(packetType, fromServer);
   if (err !== void 0) {
@@ -45254,7 +45529,7 @@ function toBuffer189(packet, fromServer) {
     case "WorldDataRequest":
       return toBufferResult(toBuffer73(packet._0));
     case "WorldInfo":
-      return toBufferResult(toBuffer188(packet._0));
+      return toBufferResult(toBuffer189(packet._0));
     case "InitialTileSectionsRequest":
       return toBufferResult(toBuffer79(packet._0));
     case "Status":
@@ -45286,13 +45561,13 @@ function toBuffer189(packet, fromServer) {
     case "NpcUpdate":
       return toBufferResult(toBuffer103(packet._0));
     case "NpcItemStrike":
-      return toBufferResult(toBuffer171(packet._0));
+      return toBufferResult(toBuffer170(packet._0));
     case "ProjectileSync":
-      return toBufferResult(toBuffer99(packet._0));
+      return toBufferResult(toBuffer184(packet._0));
     case "NpcStrike":
       return toBufferResult(toBuffer114(packet._0));
     case "ProjectileDestroy":
-      return toBufferResult(toBuffer143(packet._0));
+      return toBufferResult(toBuffer142(packet._0));
     case "PvpToggle":
       return toBufferResult(toBuffer45(packet._0));
     case "ChestOpen":
@@ -45300,7 +45575,7 @@ function toBuffer189(packet, fromServer) {
     case "ChestItem":
       return toBufferResult(toBuffer5(packet._0));
     case "ActiveContainerSync":
-      return toBufferResult(toBuffer146(packet._0));
+      return toBufferResult(toBuffer145(packet._0));
     case "ChestPlace":
       return toBufferResult(toBuffer7(packet._0));
     case "HealEffect":
@@ -45308,7 +45583,7 @@ function toBuffer189(packet, fromServer) {
     case "Zones":
       return toBufferResult(toBuffer74(packet._0));
     case "PasswordRequired":
-      return toBufferResult(toBuffer137(packet._0));
+      return toBufferResult(toBuffer136(packet._0));
     case "PasswordSend":
       return toBufferResult(toBuffer122(packet._0));
     case "ItemOwnerRemove":
@@ -45316,7 +45591,7 @@ function toBuffer189(packet, fromServer) {
     case "NpcTalk":
       return toBufferResult(toBuffer32(packet._0));
     case "PlayerAnimation":
-      return toBufferResult(toBuffer177(packet._0));
+      return toBufferResult(toBuffer176(packet._0));
     case "PlayerMana":
       return toBufferResult(toBuffer43(packet._0));
     case "ManaEffect":
@@ -45330,11 +45605,11 @@ function toBuffer189(packet, fromServer) {
     case "LiquidSet":
       return toBufferResult(toBuffer112(packet._0));
     case "PlayerSpawnSelf":
-      return toBufferResult(toBuffer134(packet._0));
+      return toBufferResult(toBuffer133(packet._0));
     case "PlayerBuffsSet":
       return toBufferResult(toBuffer38(packet._0));
     case "NpcSpecialEffect":
-      return toBufferResult(toBuffer136(packet._0));
+      return toBufferResult(toBuffer135(packet._0));
     case "ChestOrTempleUnlock":
       return toBufferResult(toBuffer6(packet._0));
     case "NpcBuffAdd":
@@ -45346,7 +45621,7 @@ function toBuffer189(packet, fromServer) {
     case "NpcNameUpdate":
       return toBufferResult(toBuffer30(packet._0));
     case "GoodEvilUpdate":
-      return toBufferResult(toBuffer129(packet._0));
+      return toBufferResult(toBuffer128(packet._0));
     case "HarpPlay":
       return toBufferResult(toBuffer109(packet._0));
     case "SwitchHit":
@@ -45364,7 +45639,7 @@ function toBuffer189(packet, fromServer) {
     case "Teleport":
       return toBufferResult(toBuffer53(packet._0));
     case "PlayerHealOther":
-      return toBufferResult(toBuffer133(packet._0));
+      return toBufferResult(toBuffer132(packet._0));
     case "DimensionsUpdate":
       return toBufferResult(toBuffer13(packet._0));
     case "ClientUuid":
@@ -45384,7 +45659,7 @@ function toBuffer189(packet, fromServer) {
     case "AnglerQuestComplete":
       return toBufferResult(toBuffer2(packet._0));
     case "AnglerQuestsCompletedAmount":
-      return toBufferResult(toBuffer158(packet._0));
+      return toBufferResult(toBuffer157(packet._0));
     case "TemporaryAnimationCreate":
       return toBufferResult(toBuffer55(packet._0));
     case "InvasionProgressReport":
@@ -45394,7 +45669,7 @@ function toBuffer189(packet, fromServer) {
     case "PlayerChestIndexSync":
       return toBufferResult(toBuffer39(packet._0));
     case "CombatNumberCreate":
-      return toBufferResult(toBuffer144(packet._0));
+      return toBufferResult(toBuffer143(packet._0));
     case "NetModuleLoad":
       return toBufferResult(toBuffer22(packet._0));
     case "NpcKillCount":
@@ -45408,13 +45683,13 @@ function toBuffer189(packet, fromServer) {
     case "TileEntityPlace":
       return toBufferResult(toBuffer59(packet._0));
     case "ItemDropModify":
-      return toBufferResult(toBuffer173(packet._0));
+      return toBufferResult(toBuffer172(packet._0));
     case "ItemFramePlace":
-      return toBufferResult(toBuffer130(packet._0));
+      return toBufferResult(toBuffer129(packet._0));
     case "ItemDropInstancedUpdate":
-      return toBufferResult(toBuffer155(packet._0));
+      return toBufferResult(toBuffer154(packet._0));
     case "EmoteBubble":
-      return toBufferResult(toBuffer167(packet._0));
+      return toBufferResult(toBuffer166(packet._0));
     case "ExtraValueSync":
       return toBufferResult(toBuffer14(packet._0));
     case "SocialHandshake":
@@ -45424,21 +45699,21 @@ function toBuffer189(packet, fromServer) {
     case "PortalKill":
       return toBufferResult(toBuffer120(packet._0));
     case "PlayerTeleportPortal":
-      return toBufferResult(toBuffer149(packet._0));
+      return toBufferResult(toBuffer148(packet._0));
     case "NpcKilledNotification":
-      return toBufferResult(toBuffer152(packet._0));
+      return toBufferResult(toBuffer151(packet._0));
     case "EventNotification":
-      return toBufferResult(toBuffer138(packet._0));
+      return toBufferResult(toBuffer137(packet._0));
     case "MinionTargetUpdate":
-      return toBufferResult(toBuffer145(packet._0));
+      return toBufferResult(toBuffer144(packet._0));
     case "NpcTeleportPortal":
       return toBufferResult(toBuffer33(packet._0));
     case "ShieldStrengthsUpdate":
-      return toBufferResult(toBuffer153(packet._0));
+      return toBufferResult(toBuffer152(packet._0));
     case "NebulaLevelUp":
       return toBufferResult(toBuffer125(packet._0));
     case "MoonLordCountdown":
-      return toBufferResult(toBuffer141(packet._0));
+      return toBufferResult(toBuffer140(packet._0));
     case "NpcShopItem":
       return toBufferResult(toBuffer31(packet._0));
     case "GemLockToggle":
@@ -45450,9 +45725,9 @@ function toBuffer189(packet, fromServer) {
     case "WiredCannonShot":
       return toBufferResult(toBuffer72(packet._0));
     case "MassWireOperation":
-      return toBufferResult(toBuffer140(packet._0));
+      return toBufferResult(toBuffer139(packet._0));
     case "MassWireOperationPay":
-      return toBufferResult(toBuffer148(packet._0));
+      return toBufferResult(toBuffer147(packet._0));
     case "PartyToggle":
       return toBufferResult(toBuffer35(packet._0));
     case "TreeGrowFx":
@@ -45460,17 +45735,17 @@ function toBuffer189(packet, fromServer) {
     case "CrystalInvasionStart":
       return toBufferResult(toBuffer12(packet._0));
     case "CrystalInvasionWipeAll":
-      return toBufferResult(toBuffer154(packet._0));
+      return toBufferResult(toBuffer153(packet._0));
     case "MinionAttackTargetUpdate":
-      return toBufferResult(toBuffer157(packet._0));
+      return toBufferResult(toBuffer156(packet._0));
     case "CrystalInvasionSendWaitTime":
-      return toBufferResult(toBuffer159(packet._0));
+      return toBufferResult(toBuffer158(packet._0));
     case "PlayerDamage":
-      return toBufferResult(toBuffer169(packet._0));
+      return toBufferResult(toBuffer168(packet._0));
     case "PlayerDeath":
       return toBufferResult(toBuffer41(packet._0));
     case "CombatTextCreate":
-      return toBufferResult(toBuffer135(packet._0));
+      return toBufferResult(toBuffer134(packet._0));
     case "Emoji":
       return toBufferResult(toBuffer105(packet._0));
     case "TileEntityDisplayDollItemSync":
@@ -45484,11 +45759,11 @@ function toBuffer189(packet, fromServer) {
     case "TilePickingSync":
       return toBufferResult(toBuffer63(packet._0));
     case "RevengeMarkerSync":
-      return toBufferResult(toBuffer142(packet._0));
+      return toBufferResult(toBuffer141(packet._0));
     case "RevengeMarkerRemove":
-      return toBufferResult(toBuffer147(packet._0));
+      return toBufferResult(toBuffer146(packet._0));
     case "GolfBallLandInCup":
-      return toBufferResult(toBuffer139(packet._0));
+      return toBufferResult(toBuffer138(packet._0));
     case "ClientFinishConnectingToServer":
       return toBufferResult(toBuffer8(packet._0));
     case "NpcFishOut":
@@ -45496,15 +45771,15 @@ function toBuffer189(packet, fromServer) {
     case "NpcTamper":
       return toBufferResult(toBuffer113(packet._0));
     case "LegacySoundPlay":
-      return toBufferResult(toBuffer132(packet._0));
+      return toBufferResult(toBuffer131(packet._0));
     case "FoodPlatterTryPlacing":
-      return toBufferResult(toBuffer151(packet._0));
+      return toBufferResult(toBuffer150(packet._0));
     case "PlayerLuckFactorsUpdate":
       return toBufferResult(toBuffer87(packet._0));
     case "PlayerDead":
       return toBufferResult(toBuffer40(packet._0));
     case "CavernMonsterTypeSync":
-      return toBufferResult(toBuffer150(packet._0));
+      return toBufferResult(toBuffer149(packet._0));
     case "NpcBuffRemovalRequest":
       return toBufferResult(toBuffer24(packet._0));
     case "ClientSyncedInventory":
@@ -45514,11 +45789,11 @@ function toBuffer189(packet, fromServer) {
     case "CreditsOrSlimeTransform":
       return toBufferResult(toBuffer11(packet._0));
     case "LucyAxeMessage":
-      return toBufferResult(toBuffer131(packet._0));
+      return toBufferResult(toBuffer130(packet._0));
     case "PiggyBankVoidLensUpdate":
-      return toBufferResult(toBuffer156(packet._0));
+      return toBufferResult(toBuffer155(packet._0));
     case "DungeonDefendersEventAttemptSkipWait":
-      return toBufferResult(toBuffer160(packet._0));
+      return toBufferResult(toBuffer159(packet._0));
     case "HaveDryadDoStardewAnimation":
       return toBufferResult(toBuffer15(packet._0));
     case "ItemDropShimmeredUpdate":
@@ -45528,7 +45803,7 @@ function toBuffer189(packet, fromServer) {
     case "LoadoutSwitch":
       return toBufferResult(toBuffer21(packet._0));
     case "ItemDropProtectedUpdate":
-      return toBufferResult(toBuffer181(packet._0));
+      return toBufferResult(toBuffer180(packet._0));
     case "DeadCellsDisplayJarTryPlacing":
       return toBufferResult(toBuffer76(packet._0));
     case "PlayerSpectate":
@@ -45558,9 +45833,9 @@ function toBuffer189(packet, fromServer) {
     case "DamageNPCAck":
       return toBufferResult(toBuffer123(packet._0));
     case "ServerInfo":
-      return toBufferResult(toBuffer184(packet._0));
+      return toBufferResult(toBuffer183(packet._0));
     case "PlayerPlatformInfo":
-      return toBufferResult(toBuffer127(packet._0));
+      return toBufferResult(toBuffer185(packet._0));
   }
 }
 function toPacketName$14(packet) {
@@ -46206,7 +46481,7 @@ export {
   Point_exports as Point,
   PacketV1457_ProjectileDestroy_exports as ProjectileDestroyPacket,
   ProjectileKey_exports as ProjectileKey,
-  PacketV1457_ProjectileSync_exports as ProjectileSyncPacket,
+  Packet_ProjectileSync_exports as ProjectileSyncPacket,
   PacketV1449_PvpToggle_exports as PvpTogglePacket,
   PacketV1456_SectionRequest_exports as SectionRequestPacket,
   Packet_ServerInfo_exports as ServerInfoPacket,
